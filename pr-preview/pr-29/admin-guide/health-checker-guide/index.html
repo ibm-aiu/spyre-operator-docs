@@ -2266,11 +2266,13 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <blockquote>
 <p>[!WARNING]
 <code>healthy</code> has no expiry and can hide real faults, including a RAS error, which is reported again when you remove the entry. It can also offer a card that is not up (for example <code>OFFLINE</code> or <code>BOOTING</code>). Remove the entry when the work is done. Whoever can edit the ConfigMap can take a node or a card out of service, or expose a faulty card, so limit who may update it.</p>
+<p>[!NOTE]
+The Spyre Operator creates the ConfigMap for you, and never changes what you put in it. It belongs to the <code>SpyreClusterPolicy</code>, so it is deleted, with all its entries, when the health checker is disabled, and Kubernetes removes it when the policy is deleted. After you create the policy again or enable the health checker again, the ConfigMap is back with only the <code>_README</code> key, and every override you had is gone. Keep your entries in a file, such as the sample <a href="../health-override/worker-3.txt"><code>worker-3.txt</code></a>, so that you can load them again.</p>
 </blockquote>
-<p><strong>1. Create the ConfigMap once.</strong> Download <a href="../health-override/spyre-health-override.yaml"><code>spyre-health-override.yaml</code></a> and apply it in the namespace where the Spyre Operator runs:</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>oc<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>spyre-health-override.yaml<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;
+<p><strong>1. Check that the ConfigMap exists.</strong> The Spyre Operator creates it in the namespace where it runs, with one key, <code>_README</code>, that holds a short version of these instructions:</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>oc<span class="w"> </span>get<span class="w"> </span>configmap<span class="w"> </span>spyre-health-override<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>-o<span class="w"> </span>yaml
 </span></code></pre></div>
-<p>The ConfigMap starts with one key, <code>_README</code>, which holds a short version of these instructions: <code>oc get configmap spyre-health-override -n &lt;operator-namespace&gt; -o yaml</code>. The Spyre Operator does not create, change, or delete this ConfigMap, so your entries are never overwritten by it, and deleting the <code>SpyreClusterPolicy</code> does not remove it. Applying the file again with <code>oc apply</code> leaves your entries in place. <code>oc replace -f</code>, or <code>oc delete</code> followed by <code>oc apply</code>, erases them.</p>
+<p>If you delete the ConfigMap, the operator creates it again the next time it reconciles, which can take a while because it does not watch the ConfigMap. To have it at once, create it yourself: <code>oc create configmap spyre-health-override -n &lt;operator-namespace&gt;</code>. The operator takes it over and leaves its entries alone.</p>
 <p><strong>2. Add an entry.</strong> There is one key for each node, named exactly like the node (<code>oc get nodes</code>).</p>
 <ul>
 <li>
@@ -2366,7 +2368,7 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 </tr>
 <tr>
 <td>An override has no effect</td>
-<td>The operator or health checker is older than 1.5.0; the ConfigMap is not in the operator namespace; the key is not the exact node name; or the line was refused (for example the address of a VF, or a short address).</td>
+<td>The operator or health checker is older than 1.5.0; the ConfigMap is missing (the operator creates it when the health checker is enabled, and removes it with the policy); the key is not the exact node name; or the line was refused (for example the address of a VF, or a short address).</td>
 <td>Check <code>oc get configmap spyre-health-override -n &lt;operator-namespace&gt; -o yaml</code>, the <code>node health override</code> warnings in the health checker log, and <code>spyre_health_override{mode="ignored"}</code>. See <a href="#override-the-health-of-a-node-or-a-card">Override the health of a node or a card</a>.</td>
 </tr>
 <tr>
@@ -2397,7 +2399,7 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <li><a href="../cardmgmt-guide/">Card Management</a></li>
 <li><a href="../device-plugin-guide/">Device Plugin</a></li>
 <li><a href="../daily-operation-guide/">Daily Operation Guide</a></li>
-<li>Override samples: <a href="../health-override/spyre-health-override.yaml"><code>spyre-health-override.yaml</code></a> and <a href="../health-override/worker-3.txt"><code>worker-3.txt</code></a></li>
+<li>Override sample entry: <a href="../health-override/worker-3.txt"><code>worker-3.txt</code></a></li>
 <li><a href="../../release-notes/v1.4.0/">v1.4.0 release notes</a>, which introduce the reporter framework</li>
 <li>Source repository: <code>spyre-health-checker</code>, including its <code>docs/</code> (reporters, TLS, configuration) for developer-level detail</li>
 </ul>
