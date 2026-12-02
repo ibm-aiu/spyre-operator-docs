@@ -9,6 +9,7 @@
 - [Configure](#configure)
   - [Choose reporters](#choose-reporters)
   - [Change the check interval](#change-the-check-interval)
+  - [Decide what card management status `na` means](#decide-what-card-management-status-na-means)
   - [Restrict the RAS watcher to trusted namespaces](#restrict-the-ras-watcher-to-trusted-namespaces)
   - [Schedule on specific nodes and set resources](#schedule-on-specific-nodes-and-set-resources)
 - [Use the health checker](#use-the-health-checker)
@@ -16,6 +17,7 @@
   - [Check device health from the cluster](#check-device-health-from-the-cluster)
   - [Query Prometheus metrics](#query-prometheus-metrics)
   - [Recover a device in error](#recover-a-device-in-error)
+  - [Override the health of a node or a card](#override-the-health-of-a-node-or-a-card)
 - [Troubleshooting](#troubleshooting)
 - [Reference](#reference)
 
@@ -37,6 +39,10 @@ After the reporters run, the health checker also verifies that each device is st
 
 > [!NOTE]
 > An error found by `lspci`, the card management health API, or the driver check clears by itself at the next check, once the cause is fixed. An error found by the RAS watcher does not: it stays until the health checker pod on that node restarts. See [Recover a device in error](#recover-a-device-in-error).
+
+If one reporter cannot be reached (for example the card management health API sidecar is down), the health checker keeps working with the others. When it starts, it reports what the working reporters found. After a complete check, it keeps reporting the last complete result until the reporter returns, so that a fault that only the missing reporter knew is not forgotten. The log shows the error at every check.
+
+To report a device as healthy or unhealthy yourself, for example while a card is serviced, see [Override the health of a node or a card](#override-the-health-of-a-node-or-a-card).
 
 ## Prerequisites
 
@@ -155,6 +161,29 @@ spec:
 > [!WARNING]
 > If `cardmgmt` is listed in `enabledReporters` but the card management health API sidecar is not running, the `cardmgmt` reporter cannot reach it. The `lspci` reporter and the RAS watcher keep working, but you will not get card management health information. Either enable the sidecar or set `enabledReporters: "lspci"`.
 
+### Decide what card management status `na` means
+
+Card management answers `na` for a card that it has no entry for: a card it has not discovered yet, a card its filter excludes, or every card when card management is older than the DRA support (it finds cards through the node's allocatable resources, which stay empty in DRA mode). `na` says that card management knows nothing about the card. It is not a fault.
+
+By default the health checker leaves such a card to the other reporters, so a card that `lspci` reports as healthy stays available. The first such card is logged once. Card management still decides for every card it knows, including `failed` and `offline`.
+
+To report these cards as `UNSPECIFIED` instead, so that they are **not** offered to new pods, turn strict mode on with an environment variable:
+
+```yaml
+spec:
+  healthChecker:
+    env:
+    - name: CARDHEALTH_STRICT_NA
+      value: "true"
+```
+
+The values `true` and `false` are accepted, in any case. Any other value stops the health checker at start, and the log names the value.
+
+> [!NOTE]
+> The setting is also available as the flag `--cardhealth-strict-na`. Prefer the environment variable: `spec.healthChecker.env` is merged by name, while `spec.healthChecker.args` **replaces** the whole argument list, so a flag there means repeating `--timer`, `--socket`, and `--enabled-reporters`. If you use the flag, write it as one argument, `--cardhealth-strict-na=true`. As two list items (`--cardhealth-strict-na` and `true`) the rest of the arguments would be ignored, and the health checker stops at start with a message that says so. A health checker image older than 1.5.0 stops at an unknown flag, but ignores an unknown environment variable.
+
+`UNSPECIFIED` is not `IN_ERROR`: the card is not offered in either case, but the metric shows a different state. See [Query Prometheus metrics](#query-prometheus-metrics).
+
 ### Change the check interval
 
 The health checker runs a check every `30s` by default. Change it with the `CHECK_INTERVAL` environment variable. The value uses duration format, such as `10s` or `5m`.
@@ -229,7 +258,7 @@ Once installed, the health checker works without further action. You use it to f
 | `OFFLINE` | The card management health API reports that the card is offline. |
 | `BOOTING` | The card management health API reports that the card is starting. |
 | `SHUTTING_DOWN` | The card management health API reports that the card is being shut down (quiesced). |
-| `UNSPECIFIED` | The state of the device is not known, for example because the card management health API returned a status the health checker does not know. |
+| `UNSPECIFIED` | The state of the device is not known, for example because the card management health API returned a status the health checker does not know, or `na` with strict mode on. It is not a fault, but the device is not offered. |
 
 A device in any state other than `ONLINE` is reported as unhealthy and is not given to new pods.
 
@@ -249,6 +278,7 @@ The `cardmgmt` reporter maps the status of the card management health API to a d
 | `starting`, `pfcheck`, `pfbooted` | `BOOTING` |
 | `pf-quiescing` | `SHUTTING_DOWN` |
 | `failed` (`unhealthy` with health API 0.0.4) | `IN_ERROR` |
+| `na` (no entry in card management) | The other reporters decide. With [strict mode](#decide-what-card-management-status-na-means): `UNSPECIFIED`. |
 | A status the health checker does not know | `UNSPECIFIED` |
 
 Card management tracks physical functions (PFs) only. The health checker asks for the status of each PF, and each VF takes the state of its PF.
@@ -286,13 +316,19 @@ The health checker exposes the metric `spyre_device_state` on port `8081`. There
 | `pci_address` | PCI address of the device. |
 | `devicetype` | `PF` or `VF`. |
 | `state` | Device state, for example `ONLINE` or `IN_ERROR`. |
-| `source` | The reporter that decided the state. Use this to see why a device is in error. |
+| `source` | The reporter that decided the state. Use this to see why a device is in error. `override` means that an [override](#override-the-health-of-a-node-or-a-card) forced the state. |
 
 Useful queries:
 
 ```promql
-# All devices currently in error
-spyre_device_state{state="IN_ERROR"} == 1
+# All devices that are not available (IN_ERROR, UNSPECIFIED, OFFLINE, and so on)
+spyre_device_state{state!="ONLINE"} == 1
+
+# Devices whose state was forced by an override
+spyre_device_state{source="override"} == 1
+
+# What the overrides do, per node (devices forced healthy or unhealthy, and lines that could not be used)
+spyre_health_override > 0
 
 # Device counts per node and state
 sum by (node, state, devicetype) (spyre_device_state)
@@ -330,6 +366,75 @@ The RAS watcher is the exception. It remembers a RAS error until the health chec
 
     The DaemonSet recreates the pod and the device is checked again from a clean state. If the problem remains, the device is reported in error again.
 
+To take a card out of service on purpose, or to keep using one that shows a false error, see [Override the health of a node or a card](#override-the-health-of-a-node-or-a-card). An override hides an error, it does not clear it.
+
+### Override the health of a node or a card
+
+Use an override when you know something the checks do not: a card is about to be serviced, or one reports an error you have investigated and know to be false. An entry in the optional ConfigMap `spyre-health-override` makes the health checker report a state of your choice for a whole node, or for single cards. This needs operator and health checker 1.5.0 or later.
+
+> [!WARNING]
+> `healthy` has no expiry and can hide real faults, including a RAS error, which is reported again when you remove the entry. It can also offer a card that is not up (for example `OFFLINE` or `BOOTING`). Remove the entry when the work is done. Whoever can edit the ConfigMap can take a node or a card out of service, or expose a faulty card, so limit who may update it.
+
+> [!NOTE]
+> The Spyre Operator creates the ConfigMap for you, and never changes the entries you put in it. It only puts its `_README` key back if that is removed or edited. It belongs to the `SpyreClusterPolicy`, so it is deleted, with all its entries, when the health checker is disabled, and Kubernetes removes it when the policy is deleted. After you create the policy again or enable the health checker again, the ConfigMap is back with only the `_README` key, and every override you had is gone. Keep your entries in a file, such as the sample [`worker-3.txt`](health-override/worker-3.txt), so that you can load them again.
+
+**1. Check that the ConfigMap exists.** The Spyre Operator creates it in the namespace where it runs, with one key, `_README`, that holds a short version of these instructions (per node and per card, with an example for each):
+
+```shell
+oc get configmap spyre-health-override -n <operator-namespace> -o yaml
+```
+
+If you delete the ConfigMap, the operator creates it again the next time it reconciles, which can take a while because it does not watch the ConfigMap. To have it at once, create it yourself: `oc create configmap spyre-health-override -n <operator-namespace>`. The operator takes it over: it adds the `_README` key and leaves your entries alone.
+
+**2. Add an entry.** There is one key for each node, named exactly like the node (`oc get nodes`).
+
+- **A whole node.** The value is `healthy` (every Spyre device of the node is reported `ONLINE`) or `unhealthy` (every device is reported `IN_ERROR`, so none is offered):
+
+    ```shell
+    oc patch configmap spyre-health-override -n <operator-namespace> \
+      --type merge -p '{"data":{"worker-5":"unhealthy"}}'
+    ```
+
+- **Single cards.** The value has one line for each card: its PCI address, then `healthy` or `unhealthy`. A PCI address cannot be a ConfigMap key, so the lines go in the value of the node's key. Write them in a file, such as [`worker-3.txt`](health-override/worker-3.txt), and load it:
+
+    ```text
+    # card 1a is being replaced, card 41 shows a false error
+    0000:1a:00.0 unhealthy
+    0000:41:00.0 healthy
+    ```
+
+    ```shell
+    oc set data configmap/spyre-health-override -n <operator-namespace> --from-file=worker-3=worker-3.txt
+    ```
+
+**3. Remove it when you are done.** The node goes back to what the checks report:
+
+```shell
+oc patch configmap spyre-health-override -n <operator-namespace> \
+  --type json -p '[{"op":"remove","path":"/data/worker-3"}]'
+```
+
+The rules for the value of a node:
+
+- The address of a card is its physical function (PF): the full form with the four-digit domain, which ends in `.0`, for example `0000:1a:00.0`. Capitals are accepted.
+- A line covers the card and its virtual functions (VFs), which are the other functions in the same slot (`0000:1a:00.1`, `0000:1a:00.2`).
+- A line for a VF is refused: it is skipped and a warning names the PF to use. A VF without a PF cannot be named, and only a line for the whole node reaches it.
+- A line with only `healthy` or `unhealthy`, or `all healthy` or `all unhealthy`, covers the whole node. A line for a card wins over it, so `healthy` with the line `0000:1a:00.0 unhealthy` means everything is healthy except card 1a and its VFs.
+- Text after `#` is a comment, and blank lines are ignored. If a card or `all` appears twice, the last line counts.
+- A line that cannot be used (a typo, a short address, a card the node does not have) is skipped and a warning is logged once. The other lines still apply.
+- A card or VF that has lost its kernel driver stays `IN_ERROR` even when a line says `healthy`, and the health checker warns about it.
+- With no ConfigMap, no entry for the node, or an entry with only comments, nothing changes.
+
+The health checker reads its entry at every check (every 30 seconds by default), once Kubernetes has updated the file in the pod, so allow a couple of minutes for a change to take effect.
+
+**See what is overridden.** The health checker logs a warning when an override starts, changes, or ends, and names the cards:
+
+```shell
+oc logs -n <operator-namespace> -l app=spyre-health-checker | grep "node health override"
+```
+
+A device that an override forced has `source="override"` in `spyre_device_state`. The metric `spyre_health_override{node,mode}` counts them: `mode="healthy"` and `mode="unhealthy"` give the number of devices forced to that state (a card with two VFs counts as three), and `mode="ignored"` counts the lines that could not be used. All three are `0` when there is no override. Consider an alert on `spyre_health_override{mode="healthy"} > 0` that fires after a few hours, so that a forgotten override does not stay for weeks.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Action |
@@ -342,6 +447,8 @@ The RAS watcher is the exception. It remembers a RAS error until the health chec
 | Log warns that the RAS watcher is disabled, with a `403 Forbidden` | The `spyre-health-checker` ClusterRole or ClusterRoleBinding is missing. | Check `oc get clusterrole,clusterrolebinding spyre-health-checker`. The operator recreates these when it reconciles. |
 | Healthy device suddenly shows `IN_ERROR` | A failed or crash-looping workload pod logged a RAS error, or the driver binding was lost. | Check the `source` label of the metric and the logs. See [Recover a device in error](#recover-a-device-in-error). |
 | Device stays `IN_ERROR` after the problem is fixed | The error was found by the RAS watcher, which keeps it until the health checker pod restarts. Errors from the other checks clear at the next check. | Check the `source` label of the metric. If it is `ras`, follow [Recover a device in error](#recover-a-device-in-error). Otherwise wait for the next check and confirm that the cause is really fixed. |
+| Device is not offered and its state is `UNSPECIFIED` | Card management returned a status the health checker does not know, or it answered `na` for the card and strict mode is on. | Check the log for `has no state in card management`, and whether `CARDHEALTH_STRICT_NA` is set. See [Decide what card management status `na` means](#decide-what-card-management-status-na-means). |
+| An override has no effect | The operator or health checker is older than 1.5.0; the ConfigMap is missing (the operator creates it when the health checker is enabled, and removes it with the policy); the key is not the exact node name; or the line was refused (for example the address of a VF, or a short address). | Check `oc get configmap spyre-health-override -n <operator-namespace> -o yaml`, the `node health override` warnings in the health checker log, and `spyre_health_override{mode="ignored"}`. See [Override the health of a node or a card](#override-the-health-of-a-node-or-a-card). |
 | Device is not offered and its state is `OFFLINE`, `BOOTING`, or `SHUTTING_DOWN` | The card management health API reports that the card is not fully up. | Check the [card management](cardmgmt-guide.md) pod and its logs. The state returns to `ONLINE` by itself when card management reports the card online. |
 | All devices show `IN_ERROR` after upgrading the card management health API to 0.0.5 | The health checker is older than 1.5.0 and does not know the status `online`. | Upgrade the health checker to 1.5.0 or later, or use health API 0.0.4. |
 | Devices of tenant workloads flagged as in error without a real fault | The RAS watcher trusts logs from every namespace. | Restrict it with `--ras-watcher-limit-namespaces`. See [above](#restrict-the-ras-watcher-to-trusted-namespaces). |
