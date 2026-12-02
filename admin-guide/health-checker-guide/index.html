@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -1134,6 +1134,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#decide-what-card-management-status-na-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decide what card management status na means
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#change-the-check-interval" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1221,6 +1232,17 @@
     <span class="md-ellipsis">
       
         Recover a device in error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#override-the-health-of-a-node-or-a-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Override the health of a node or a card
       
     </span>
   </a>
@@ -1645,6 +1667,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#decide-what-card-management-status-na-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decide what card management status na means
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#change-the-check-interval" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1738,6 +1771,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#override-the-health-of-a-node-or-a-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Override the health of a node or a card
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1800,6 +1844,7 @@
 <li><a href="#configure">Configure</a></li>
 <li><a href="#choose-reporters">Choose reporters</a></li>
 <li><a href="#change-the-check-interval">Change the check interval</a></li>
+<li><a href="#decide-what-card-management-status-na-means">Decide what card management status <code>na</code> means</a></li>
 <li><a href="#restrict-the-ras-watcher-to-trusted-namespaces">Restrict the RAS watcher to trusted namespaces</a></li>
 <li><a href="#schedule-on-specific-nodes-and-set-resources">Schedule on specific nodes and set resources</a></li>
 <li><a href="#use-the-health-checker">Use the health checker</a></li>
@@ -1807,6 +1852,7 @@
 <li><a href="#check-device-health-from-the-cluster">Check device health from the cluster</a></li>
 <li><a href="#query-prometheus-metrics">Query Prometheus metrics</a></li>
 <li><a href="#recover-a-device-in-error">Recover a device in error</a></li>
+<li><a href="#override-the-health-of-a-node-or-a-card">Override the health of a node or a card</a></li>
 <li><a href="#troubleshooting">Troubleshooting</a></li>
 <li><a href="#reference">Reference</a></li>
 </ul>
@@ -1846,6 +1892,8 @@ Unhealthy devices are no longer offered to new pods.</p>
 <p>[!NOTE]
 An error found by <code>lspci</code>, the card management health API, or the driver check clears by itself at the next check, once the cause is fixed. An error found by the RAS watcher does not: it stays until the health checker pod on that node restarts. See <a href="#recover-a-device-in-error">Recover a device in error</a>.</p>
 </blockquote>
+<p>If one reporter cannot be reached (for example the card management health API sidecar is down), the health checker keeps working with the others. When it starts, it reports what the working reporters found. After a complete check, it keeps reporting the last complete result until the reporter returns, so that a fault that only the missing reporter knew is not forgotten. The log shows the error at every check.</p>
+<p>To report a device as healthy or unhealthy yourself, for example while a card is serviced, see <a href="#override-the-health-of-a-node-or-a-card">Override the health of a node or a card</a>.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A cluster with Spyre cards and the Spyre Operator installed (see <a href="../simple-instruction/">Simple Setup Instruction</a>).</li>
@@ -1978,14 +2026,30 @@ Health API 0.0.5 reports the raw status of each card, such as <code>online</code
 <p>[!WARNING]
 If <code>cardmgmt</code> is listed in <code>enabledReporters</code> but the card management health API sidecar is not running, the <code>cardmgmt</code> reporter cannot reach it. The <code>lspci</code> reporter and the RAS watcher keep working, but you will not get card management health information. Either enable the sidecar or set <code>enabledReporters: "lspci"</code>.</p>
 </blockquote>
-<h3 id="change-the-check-interval">Change the check interval<a class="headerlink" href="#change-the-check-interval" title="Permanent link">&para;</a></h3>
-<p>The health checker runs a check every <code>30s</code> by default. Change it with the <code>CHECK_INTERVAL</code> environment variable. The value uses duration format, such as <code>10s</code> or <code>5m</code>.</p>
+<h3 id="decide-what-card-management-status-na-means">Decide what card management status <code>na</code> means<a class="headerlink" href="#decide-what-card-management-status-na-means" title="Permanent link">&para;</a></h3>
+<p>Card management answers <code>na</code> for a card that it has no entry for: a card it has not discovered yet, a card its filter excludes, or every card when card management is older than the DRA support (it finds cards through the node's allocatable resources, which stay empty in DRA mode). <code>na</code> says that card management knows nothing about the card. It is not a fault.</p>
+<p>By default the health checker leaves such a card to the other reporters, so a card that <code>lspci</code> reports as healthy stays available. The first such card is logged once. Card management still decides for every card it knows, including <code>failed</code> and <code>offline</code>.</p>
+<p>To report these cards as <code>UNSPECIFIED</code> instead, so that they are <strong>not</strong> offered to new pods, turn strict mode on with an environment variable:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">spec</span><span class="p">:</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CHECK_INTERVAL</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"1m"</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CARDHEALTH_STRICT_NA</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+</span></code></pre></div>
+<p>The values <code>true</code> and <code>false</code> are accepted, in any case. Any other value stops the health checker at start, and the log names the value.</p>
+<blockquote>
+<p>[!NOTE]
+The setting is also available as the flag <code>--cardhealth-strict-na</code>. Prefer the environment variable: <code>spec.healthChecker.env</code> is merged by name, while <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole argument list, so a flag there means repeating <code>--timer</code>, <code>--socket</code>, and <code>--enabled-reporters</code>. If you use the flag, write it as one argument, <code>--cardhealth-strict-na=true</code>. As two list items (<code>--cardhealth-strict-na</code> and <code>true</code>) the rest of the arguments would be ignored, and the health checker stops at start with a message that says so. A health checker image older than 1.5.0 stops at an unknown flag, but ignores an unknown environment variable.</p>
+</blockquote>
+<p><code>UNSPECIFIED</code> is not <code>IN_ERROR</code>: the card is not offered in either case, but the metric shows a different state. See <a href="#query-prometheus-metrics">Query Prometheus metrics</a>.</p>
+<h3 id="change-the-check-interval">Change the check interval<a class="headerlink" href="#change-the-check-interval" title="Permanent link">&para;</a></h3>
+<p>The health checker runs a check every <code>30s</code> by default. Change it with the <code>CHECK_INTERVAL</code> environment variable. The value uses duration format, such as <code>10s</code> or <code>5m</code>.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CHECK_INTERVAL</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"1m"</span>
 </span></code></pre></div>
 <h3 id="restrict-the-ras-watcher-to-trusted-namespaces">Restrict the RAS watcher to trusted namespaces<a class="headerlink" href="#restrict-the-ras-watcher-to-trusted-namespaces" title="Permanent link">&para;</a></h3>
 <p>By default, the RAS watcher looks at Spyre workload pods in every namespace. In a multi-tenant cluster, a user in any namespace could print log lines that look like a RAS error and cause a healthy device on the node to be marked as in error.</p>
@@ -1994,36 +2058,36 @@ If <code>cardmgmt</code> is listed in <code>enabledReporters</code> but the card
 <p>[!IMPORTANT]
 Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole argument list of the health checker container, including the arguments the operator sets by default. When you set <code>args</code>, include every argument you need: <code>--timer</code>, <code>--socket</code>, and <code>--enabled-reporters</code>. Use the same values the DaemonSet uses today. Check them first with <code>oc get daemonset spyre-health-checker -n &lt;operator-namespace&gt; -o jsonpath='{.spec.template.spec.containers[0].args}'</code>.</p>
 </blockquote>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">spec</span><span class="p">:</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nt">args</span><span class="p">:</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--timer</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(CHECK_INTERVAL)</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--socket</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(SPYRE_HEALTH_SOCK)</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--enabled-reporters</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lspci,cardmgmt</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--ras-watcher-limit-namespaces</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-a-spyre,team-b-spyre</span>
-</span></code></pre></div>
-<h3 id="schedule-on-specific-nodes-and-set-resources">Schedule on specific nodes and set resources<a class="headerlink" href="#schedule-on-specific-nodes-and-set-resources" title="Permanent link">&para;</a></h3>
-<p>The health checker accepts the standard deployment settings shared by other Spyre components:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">spec</span><span class="p">:</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">nodeSelector</span><span class="p">:</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">      </span><span class="nt">ibm.com/spyre.present</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IfNotPresent</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nt">imagePullSecrets</span><span class="p">:</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-registry-secret</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">      </span><span class="nt">requests</span><span class="p">:</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32Mi</span>
-</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">      </span><span class="nt">limits</span><span class="p">:</span>
-</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500m</span>
-</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500Mi</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">args</span><span class="p">:</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--timer</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(CHECK_INTERVAL)</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--socket</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(SPYRE_HEALTH_SOCK)</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--enabled-reporters</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lspci,cardmgmt</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--ras-watcher-limit-namespaces</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-a-spyre,team-b-spyre</span>
+</span></code></pre></div>
+<h3 id="schedule-on-specific-nodes-and-set-resources">Schedule on specific nodes and set resources<a class="headerlink" href="#schedule-on-specific-nodes-and-set-resources" title="Permanent link">&para;</a></h3>
+<p>The health checker accepts the standard deployment settings shared by other Spyre components:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="nt">nodeSelector</span><span class="p">:</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">      </span><span class="nt">ibm.com/spyre.present</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IfNotPresent</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span><span class="nt">imagePullSecrets</span><span class="p">:</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-registry-secret</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">      </span><span class="nt">requests</span><span class="p">:</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32Mi</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">      </span><span class="nt">limits</span><span class="p">:</span>
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500m</span>
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500Mi</span>
 </span></code></pre></div>
 <p>By default, each pod requests <code>100m</code> CPU and <code>10Mi</code> memory, with limits of <code>500m</code> CPU and <code>500Mi</code> memory.</p>
 <h2 id="use-the-health-checker">Use the health checker<a class="headerlink" href="#use-the-health-checker" title="Permanent link">&para;</a></h2>
@@ -2059,7 +2123,7 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 </tr>
 <tr>
 <td><code>UNSPECIFIED</code></td>
-<td>The state of the device is not known, for example because the card management health API returned a status the health checker does not know.</td>
+<td>The state of the device is not known, for example because the card management health API returned a status the health checker does not know, or <code>na</code> with strict mode on. It is not a fault, but the device is not offered.</td>
 </tr>
 </tbody>
 </table>
@@ -2101,6 +2165,10 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <td><code>IN_ERROR</code></td>
 </tr>
 <tr>
+<td><code>na</code> (no entry in card management)</td>
+<td>The other reporters decide. With <a href="#decide-what-card-management-status-na-means">strict mode</a>: <code>UNSPECIFIED</code>.</td>
+</tr>
+<tr>
 <td>A status the health checker does not know</td>
 <td><code>UNSPECIFIED</code></td>
 </tr>
@@ -2109,17 +2177,17 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <p>Card management tracks physical functions (PFs) only. The health checker asks for the status of each PF, and each VF takes the state of its PF.</p>
 <h3 id="check-device-health-from-the-cluster">Check device health from the cluster<a class="headerlink" href="#check-device-health-from-the-cluster" title="Permanent link">&para;</a></h3>
 <p>The <code>SpyreNodeState</code> resource for each node lists every Spyre device with its health. See also <a href="../daily-operation-guide/">Daily Operation Guide</a>.</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>oc<span class="w"> </span>get<span class="w"> </span>spyrenodestate<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span>-o<span class="w"> </span>yaml
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>oc<span class="w"> </span>get<span class="w"> </span>spyrenodestate<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span>-o<span class="w"> </span>yaml
 </span></code></pre></div>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nt">spec</span><span class="p">:</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">spyreInterfaces</span><span class="p">:</span>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">health</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">healthy</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="nt">pciAddress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0000:ac:00.0</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">health</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unhealthy</span>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="nt">pciAddress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0000:ad:00.0</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nt">spyreInterfaces</span><span class="p">:</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">health</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">healthy</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="nt">pciAddress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0000:ac:00.0</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">health</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unhealthy</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">    </span><span class="nt">pciAddress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0000:ad:00.0</span>
 </span></code></pre></div>
 <p>An unhealthy device is also removed from the node's allocatable Spyre resources. Check with:</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>oc<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>spyre
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>oc<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;node-name&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>spyre
 </span></code></pre></div>
 <h3 id="query-prometheus-metrics">Query Prometheus metrics<a class="headerlink" href="#query-prometheus-metrics" title="Permanent link">&para;</a></h3>
 <p>The health checker exposes the metric <code>spyre_device_state</code> on port <code>8081</code>. There is one series for each device, with value <code>1</code> for the device's current state.</p>
@@ -2149,16 +2217,22 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 </tr>
 <tr>
 <td><code>source</code></td>
-<td>The reporter that decided the state. Use this to see why a device is in error.</td>
+<td>The reporter that decided the state. Use this to see why a device is in error. <code>override</code> means that an <a href="#override-the-health-of-a-node-or-a-card">override</a> forced the state.</td>
 </tr>
 </tbody>
 </table>
 <p>Useful queries:</p>
-<div class="language-promql highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># All devices currently in error</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nv">spyre_device_state</span><span class="p">{</span><span class="nl">state</span><span class="o">=</span><span class="p">"</span><span class="s">IN_ERROR</span><span class="p">"}</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Device counts per node and state</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">node</span><span class="p">,</span><span class="w"> </span><span class="nv">state</span><span class="p">,</span><span class="w"> </span><span class="nv">devicetype</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="nv">spyre_device_state</span><span class="o">)</span>
+<div class="language-promql highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># All devices that are not available (IN_ERROR, UNSPECIFIED, OFFLINE, and so on)</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">spyre_device_state</span><span class="p">{</span><span class="nl">state</span><span class="o">!=</span><span class="p">"</span><span class="s">ONLINE</span><span class="p">"}</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Devices whose state was forced by an override</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nv">spyre_device_state</span><span class="p">{</span><span class="nl">source</span><span class="o">=</span><span class="p">"</span><span class="s">override</span><span class="p">"}</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># What the overrides do, per node (devices forced healthy or unhealthy, and lines that could not be used)</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="nv">spyre_health_override</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Device counts per node and state</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="k">sum</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="o">(</span><span class="nv">node</span><span class="p">,</span><span class="w"> </span><span class="nv">state</span><span class="p">,</span><span class="w"> </span><span class="nv">devicetype</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="nv">spyre_device_state</span><span class="o">)</span>
 </span></code></pre></div>
 <p>On OpenShift, the Spyre dashboard has a <strong>Spyre Device State</strong> row that shows these counts per node.</p>
 <p>If your Prometheus does not use the Prometheus Operator, scrape the <code>spyre-health-checker</code> Service on port <code>8081</code> (<code>/metrics</code>) directly.</p>
@@ -2168,7 +2242,7 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <ol>
 <li>
 <p>Find the failed device and the reporter that flagged it, using the <code>source</code> label of <code>spyre_device_state</code> or the health checker logs. If the source is not <code>ras</code>, fix the cause and wait for the next check. The remaining steps are not needed.</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>&lt;health-checker-pod-name&gt;
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>&lt;health-checker-pod-name&gt;
 </span></code></pre></div>
 </li>
 <li>
@@ -2176,16 +2250,67 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 </li>
 <li>
 <p>Remove the failed workload pod that triggered the error, if it still exists. The RAS watcher reads its logs again after a restart and would mark the device in error again.</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>oc<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;failed-pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;workload-namespace&gt;
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>oc<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;failed-pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;workload-namespace&gt;
 </span></code></pre></div>
 </li>
 <li>
 <p>Restart the health checker pod on that node to clear the RAS error.</p>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>oc<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;health-checker-pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>oc<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;health-checker-pod-name&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;
 </span></code></pre></div>
 <p>The DaemonSet recreates the pod and the device is checked again from a clean state. If the problem remains, the device is reported in error again.</p>
 </li>
 </ol>
+<p>To take a card out of service on purpose, or to keep using one that shows a false error, see <a href="#override-the-health-of-a-node-or-a-card">Override the health of a node or a card</a>. An override hides an error, it does not clear it.</p>
+<h3 id="override-the-health-of-a-node-or-a-card">Override the health of a node or a card<a class="headerlink" href="#override-the-health-of-a-node-or-a-card" title="Permanent link">&para;</a></h3>
+<p>Use an override when you know something the checks do not: a card is about to be serviced, or one reports an error you have investigated and know to be false. An entry in the optional ConfigMap <code>spyre-health-override</code> makes the health checker report a state of your choice for a whole node, or for single cards. This needs operator and health checker 1.5.0 or later.</p>
+<blockquote>
+<p>[!WARNING]
+<code>healthy</code> has no expiry and can hide real faults, including a RAS error, which is reported again when you remove the entry. It can also offer a card that is not up (for example <code>OFFLINE</code> or <code>BOOTING</code>). Remove the entry when the work is done. Whoever can edit the ConfigMap can take a node or a card out of service, or expose a faulty card, so limit who may update it.</p>
+<p>[!NOTE]
+The Spyre Operator creates the ConfigMap for you, and never changes the entries you put in it. It only puts its <code>_README</code> key back if that is removed or edited. It belongs to the <code>SpyreClusterPolicy</code>, so it is deleted, with all its entries, when the health checker is disabled, and Kubernetes removes it when the policy is deleted. After you create the policy again or enable the health checker again, the ConfigMap is back with only the <code>_README</code> key, and every override you had is gone. Keep your entries in a file, such as the sample <a href="../health-override/worker-3.txt"><code>worker-3.txt</code></a>, so that you can load them again.</p>
+</blockquote>
+<p><strong>1. Check that the ConfigMap exists.</strong> The Spyre Operator creates it in the namespace where it runs, with one key, <code>_README</code>, that holds a short version of these instructions (per node and per card, with an example for each):</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>oc<span class="w"> </span>get<span class="w"> </span>configmap<span class="w"> </span>spyre-health-override<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>-o<span class="w"> </span>yaml
+</span></code></pre></div>
+<p>If you delete the ConfigMap, the operator creates it again the next time it reconciles, which can take a while because it does not watch the ConfigMap. To have it at once, create it yourself: <code>oc create configmap spyre-health-override -n &lt;operator-namespace&gt;</code>. The operator takes it over: it adds the <code>_README</code> key and leaves your entries alone.</p>
+<p><strong>2. Add an entry.</strong> There is one key for each node, named exactly like the node (<code>oc get nodes</code>).</p>
+<ul>
+<li>
+<p><strong>A whole node.</strong> The value is <code>healthy</code> (every Spyre device of the node is reported <code>ONLINE</code>) or <code>unhealthy</code> (every device is reported <code>IN_ERROR</code>, so none is offered):</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>oc<span class="w"> </span>patch<span class="w"> </span>configmap<span class="w"> </span>spyre-health-override<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span>--type<span class="w"> </span>merge<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"data":{"worker-5":"unhealthy"}}'</span>
+</span></code></pre></div>
+</li>
+<li>
+<p><strong>Single cards.</strong> The value has one line for each card: its PCI address, then <code>healthy</code> or <code>unhealthy</code>. A PCI address cannot be a ConfigMap key, so the lines go in the value of the node's key. Write them in a file, such as <a href="../health-override/worker-3.txt"><code>worker-3.txt</code></a>, and load it:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a># card 1a is being replaced, card 41 shows a false error
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>0000:1a:00.0 unhealthy
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>0000:41:00.0 healthy
+</span></code></pre></div>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>oc<span class="w"> </span><span class="nb">set</span><span class="w"> </span>data<span class="w"> </span>configmap/spyre-health-override<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>--from-file<span class="o">=</span>worker-3<span class="o">=</span>worker-3.txt
+</span></code></pre></div>
+</li>
+</ul>
+<p><strong>3. Remove it when you are done.</strong> The node goes back to what the checks report:</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>oc<span class="w"> </span>patch<span class="w"> </span>configmap<span class="w"> </span>spyre-health-override<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span>--type<span class="w"> </span>json<span class="w"> </span>-p<span class="w"> </span><span class="s1">'[{"op":"remove","path":"/data/worker-3"}]'</span>
+</span></code></pre></div>
+<p>The rules for the value of a node:</p>
+<ul>
+<li>The address of a card is its physical function (PF): the full form with the four-digit domain, which ends in <code>.0</code>, for example <code>0000:1a:00.0</code>. Capitals are accepted.</li>
+<li>A line covers the card and its virtual functions (VFs), which are the other functions in the same slot (<code>0000:1a:00.1</code>, <code>0000:1a:00.2</code>).</li>
+<li>A line for a VF is refused: it is skipped and a warning names the PF to use. A VF without a PF cannot be named, and only a line for the whole node reaches it.</li>
+<li>A line with only <code>healthy</code> or <code>unhealthy</code>, or <code>all healthy</code> or <code>all unhealthy</code>, covers the whole node. A line for a card wins over it, so <code>healthy</code> with the line <code>0000:1a:00.0 unhealthy</code> means everything is healthy except card 1a and its VFs.</li>
+<li>Text after <code>#</code> is a comment, and blank lines are ignored. If a card or <code>all</code> appears twice, the last line counts.</li>
+<li>A line that cannot be used (a typo, a short address, a card the node does not have) is skipped and a warning is logged once. The other lines still apply.</li>
+<li>A card or VF that has lost its kernel driver stays <code>IN_ERROR</code> even when a line says <code>healthy</code>, and the health checker warns about it.</li>
+<li>With no ConfigMap, no entry for the node, or an entry with only comments, nothing changes.</li>
+</ul>
+<p>The health checker reads its entry at every check (every 30 seconds by default), once Kubernetes has updated the file in the pod, so allow a couple of minutes for a change to take effect.</p>
+<p><strong>See what is overridden.</strong> The health checker logs a warning when an override starts, changes, or ends, and names the cards:</p>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>spyre-health-checker<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"node health override"</span>
+</span></code></pre></div>
+<p>A device that an override forced has <code>source="override"</code> in <code>spyre_device_state</code>. The metric <code>spyre_health_override{node,mode}</code> counts them: <code>mode="healthy"</code> and <code>mode="unhealthy"</code> give the number of devices forced to that state (a card with two VFs counts as three), and <code>mode="ignored"</code> counts the lines that could not be used. All three are <code>0</code> when there is no override. Consider an alert on <code>spyre_health_override{mode="healthy"} &gt; 0</code> that fires after a few hours, so that a forgotten override does not stay for weeks.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2235,6 +2360,16 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <td>Device stays <code>IN_ERROR</code> after the problem is fixed</td>
 <td>The error was found by the RAS watcher, which keeps it until the health checker pod restarts. Errors from the other checks clear at the next check.</td>
 <td>Check the <code>source</code> label of the metric. If it is <code>ras</code>, follow <a href="#recover-a-device-in-error">Recover a device in error</a>. Otherwise wait for the next check and confirm that the cause is really fixed.</td>
+</tr>
+<tr>
+<td>Device is not offered and its state is <code>UNSPECIFIED</code></td>
+<td>Card management returned a status the health checker does not know, or it answered <code>na</code> for the card and strict mode is on.</td>
+<td>Check the log for <code>has no state in card management</code>, and whether <code>CARDHEALTH_STRICT_NA</code> is set. See <a href="#decide-what-card-management-status-na-means">Decide what card management status <code>na</code> means</a>.</td>
+</tr>
+<tr>
+<td>An override has no effect</td>
+<td>The operator or health checker is older than 1.5.0; the ConfigMap is missing (the operator creates it when the health checker is enabled, and removes it with the policy); the key is not the exact node name; or the line was refused (for example the address of a VF, or a short address).</td>
+<td>Check <code>oc get configmap spyre-health-override -n &lt;operator-namespace&gt; -o yaml</code>, the <code>node health override</code> warnings in the health checker log, and <code>spyre_health_override{mode="ignored"}</code>. See <a href="#override-the-health-of-a-node-or-a-card">Override the health of a node or a card</a>.</td>
 </tr>
 <tr>
 <td>Device is not offered and its state is <code>OFFLINE</code>, <code>BOOTING</code>, or <code>SHUTTING_DOWN</code></td>
