@@ -1,17 +1,26 @@
 # Operator Simple Setup Instruction
 
-This document describes simple steps to setup IBM AIU Spyre Operator using Red Hat Certified Operator Catalog in OpenShift 4.21.
+This document describes simple steps to setup IBM AIU Spyre Operator using Operator Hub (Red Hat Certified Operator Catalog).
 
-## 1. BIOS/Linux Setup
+
+
+## 1. Select Operator Version
+
+Please select appropriate version ("channel") in the "Spyre Operator Setup" section for your cluster. See the [Feature Matrix](feature-matrix.md) for the features available in each version.
+
+| OpenShift Version   | Operator Version (channel) |
+| ------------------- | -------------------------- |
+| OpenShift 4.18-4.20 | v1.2.0 (stable-v1.2)       |
+| OpenShift 4.21-5.0  | v1.5.0 (stable-v1.5)       |
+
+## 2. BIOS/Linux Setup
 
 > [!IMPORTANT]
 > The SELinux policy MachineConfig must be applied before installing the Spyre Operator. It configures SELinux policies and directory permissions needed for the device plugin to run as a non-root user.
 
 1. enable SR-IOV and IOMMU in BIOS (UEFI) setting
 
-2. apply `MachineConfig` (see [Machine Configuration Files](https://github.com/ibm-aiu/spyre-operator/tree/main/config/machineconfig) and [Red Hat Machine Configuration Overview](
-https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/machine_configuration/machine-config-index) for details)
-)
+2. apply `MachineConfig` (see [Machine Configuration Files](https://github.com/ibm-aiu/spyre-operator/tree/main/config/machineconfig) and [Red Hat Machine Configuration Overview](https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/machine_configuration/machine-config-index) for details)
    - For amd64:
 
       ```bash
@@ -51,7 +60,7 @@ After that, all Spyre cards in the worker-1 will have two VFs for each.
 > To run VF workloads with VF devices, we need to also configure the runtime & driver parameter and
 > initialize the Spyre card for being VF mode through other components like card mgmt.
 
-## 2. Dependent Operators Setup
+## 3. Dependent Operators Setup
 
 Setup required Operators - they can be installed through the left-hand side menu of OpenShift web console.
 
@@ -65,17 +74,18 @@ In this menu, please follow the steps below.
  3. create `NodeFeatureDiscovery` resource at `Ecosystem > Installed Operators > Node Feature Discovery Operator`
  4. install openshift-secondary-scheduler-operator
 
-## 3. Spyre Operator Setup
+## 4. Spyre Operator Setup
 
 1. Move to  `Ecosystem > Software Catalog` or `Operators > OperatorHub`,
 2. Click `Project: xxx` or  `Installed Namespace` pull-down menu and select `Create Project` in the pull-down menu
 3. Type `spyre-operator` in `Name` box and push `Create` button
 4. Search Spyre Operator at and click `IBM Spyre Operator` and click it
-5. Push `Install` button to move `Install Operator` dialog, and then push `Install` button again in the bottom of the dialog
-6. Wait for `Operator installed successfully` or  `ready for use` dialog and click `View Operator` button
-7. Click `Spyre Cluster Policy` tab, and then click `Create SpyreClusterPolicy` button at the right-most position of the tab contents with default values
-8. Scroll down and click `Create` button **without altering default resource name** `spyreclusterpolicy`.
-9. Confirm the creation of `SpyreClusterPolicy` resource
+5. Select appropriate channel (see section "Select Operator Version")
+6. Push `Install` button to move `Install Operator` dialog, and then push `Install` button again in the bottom of the dialog
+7. Wait for `Operator installed successfully` or  `ready for use` dialog and click `View Operator` button
+8. Click `Spyre Cluster Policy` tab, and then click `Create SpyreClusterPolicy` button at the right-most position of the tab contents with default values
+9. Scroll down and click `Create` button **without altering default resource name** `spyreclusterpolicy`.
+10. Confirm the creation of `SpyreClusterPolicy` resource
 
 If the SpyreClusterPolicy is deployed correctly, the core and enabled optional controlled components should be deployed and `SpyreNodeState` resource should be created for each node.
 
