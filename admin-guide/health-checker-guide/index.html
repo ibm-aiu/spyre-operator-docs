@@ -1156,10 +1156,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#restrict-the-ras-watcher-to-trusted-namespaces" class="md-nav__link">
+  <a href="#restrict-the-failed-pod-watcher-to-trusted-namespaces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restrict the RAS watcher to trusted namespaces
+        Restrict the failed pod watcher to trusted namespaces
       
     </span>
   </a>
@@ -1689,10 +1689,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#restrict-the-ras-watcher-to-trusted-namespaces" class="md-nav__link">
+  <a href="#restrict-the-failed-pod-watcher-to-trusted-namespaces" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Restrict the RAS watcher to trusted namespaces
+        Restrict the failed pod watcher to trusted namespaces
       
     </span>
   </a>
@@ -1845,7 +1845,7 @@
 <li><a href="#choose-reporters">Choose reporters</a></li>
 <li><a href="#change-the-check-interval">Change the check interval</a></li>
 <li><a href="#decide-what-card-management-status-na-means">Decide what card management status <code>na</code> means</a></li>
-<li><a href="#restrict-the-ras-watcher-to-trusted-namespaces">Restrict the RAS watcher to trusted namespaces</a></li>
+<li><a href="#restrict-the-failed-pod-watcher-to-trusted-namespaces">Restrict the failed pod watcher to trusted namespaces</a></li>
 <li><a href="#schedule-on-specific-nodes-and-set-resources">Schedule on specific nodes and set resources</a></li>
 <li><a href="#use-the-health-checker">Use the health checker</a></li>
 <li><a href="#device-states">Device states</a></li>
@@ -1877,12 +1877,12 @@ Unhealthy devices are no longer offered to new pods.</p>
 </tr>
 <tr>
 <td><code>cardmgmt</code></td>
-<td><code>enabledReporters</code> (default)</td>
+<td><code>enabledReporters</code></td>
 <td>Health reported by the card management health API sidecar (<code>spec.cardManagement.healthApi</code>).</td>
 </tr>
 <tr>
-<td>RAS watcher</td>
-<td>Always on</td>
+<td><code>log</code> (failed pod log watcher)</td>
+<td><code>enabledReporters</code></td>
 <td>Hardware (RAS) errors found in the logs of failed or crash-looping Spyre workload pods on the node.</td>
 </tr>
 </tbody>
@@ -1890,7 +1890,7 @@ Unhealthy devices are no longer offered to new pods.</p>
 <p>After the reporters run, the health checker also verifies that each device is still bound to its kernel driver. A device that has lost its driver binding is reported as in error.</p>
 <blockquote>
 <p>[!NOTE]
-An error found by <code>lspci</code>, the card management health API, or the driver check clears by itself at the next check, once the cause is fixed. An error found by the RAS watcher does not: it stays until the health checker pod on that node restarts. See <a href="#recover-a-device-in-error">Recover a device in error</a>.</p>
+An error found by <code>lspci</code>, the card management health API, or the driver check clears by itself at the next check, once the cause is fixed. An error found by the failed pod watcher does not: it stays until the health checker pod on that node restarts. See <a href="#recover-a-device-in-error">Recover a device in error</a>.</p>
 </blockquote>
 <p>If one reporter cannot be reached (for example the card management health API sidecar is down), the health checker keeps working with the others. When it starts, it reports what the working reporters found. After a complete check, it keeps reporting the last complete result until the reporter returns, so that a fault that only the missing reporter knew is not forgotten. The log shows the error at every check.</p>
 <p>To report a device as healthy or unhealthy yourself, for example while a card is serviced, see <a href="#override-the-health-of-a-node-or-a-card">Override the health of a node or a card</a>.</p>
@@ -1898,7 +1898,8 @@ An error found by <code>lspci</code>, the card management health API, or the dri
 <ul>
 <li>A cluster with Spyre cards and the Spyre Operator installed (see <a href="../simple-instruction/">Simple Setup Instruction</a>).</li>
 <li>A <code>SpyreClusterPolicy</code> that deploys the Spyre Device Plugin. The common init resources the operator creates, including the <code>spyre-cert</code> secret the health checker uses for mutual TLS, are issued through cert-manager, so cert-manager must be installed.</li>
-<li>To use the <code>cardmgmt</code> reporter (the default), card management must be enabled with the health API sidecar. See <a href="#choose-reporters">Enable the cardmgmt reporter</a>.</li>
+<li>To use the <code>cardmgmt</code> reporter, card management must be enabled with the health API sidecar. See <a href="#choose-reporters">Choose reporters</a>.</li>
+<li>To use the <code>log</code> reporter, the health checker requires Kubernetes API access to read pods and pod logs on its node (granted by the RBAC resources the operator creates).</li>
 <li>Optional: the Prometheus Operator, to scrape health checker metrics through the <code>ServiceMonitor</code> the operator creates.</li>
 </ul>
 <p>The health checker pods run only on nodes labeled <code>ibm.com/spyre.present=true</code> and tolerate the <code>ibm.com/spyre:NoSchedule</code> taint.</p>
@@ -1939,7 +1940,7 @@ See <a href="../cluster-policy-customization-guide/">SpyreClusterPolicy Customiz
 <tr>
 <td><code>ServiceAccount</code>, <code>ClusterRole</code>, <code>ClusterRoleBinding</code></td>
 <td><code>spyre-health-checker</code></td>
-<td>Lets the RAS watcher read pods and pod logs on its node.</td>
+<td>Lets the failed pod watcher read pods and pod logs on its node.</td>
 </tr>
 <tr>
 <td><code>Service</code></td>
@@ -1979,7 +1980,7 @@ See <a href="../cluster-policy-customization-guide/">SpyreClusterPolicy Customiz
 <h2 id="configure">Configure<a class="headerlink" href="#configure" title="Permanent link">&para;</a></h2>
 <p>All settings are in <code>spec.healthChecker</code> of the <code>SpyreClusterPolicy</code>. The operator rolls out the change to the DaemonSet after you apply the policy.</p>
 <h3 id="choose-reporters">Choose reporters<a class="headerlink" href="#choose-reporters" title="Permanent link">&para;</a></h3>
-<p><code>enabledReporters</code> is a comma-separated list. The default is <code>lspci,cardmgmt</code>.</p>
+<p><code>enabledReporters</code> is a comma-separated list of active reporters (<code>lspci</code>, <code>cardmgmt</code>, <code>log</code>). The default is <code>lspci</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1989,17 +1990,25 @@ See <a href="../cluster-policy-customization-guide/">SpyreClusterPolicy Customiz
 </thead>
 <tbody>
 <tr>
-<td><code>lspci,cardmgmt</code></td>
-<td><strong>Default.</strong> Uses both reporters. Requires the card management health API sidecar.</td>
+<td><code>lspci</code></td>
+<td><strong>Default.</strong> Uses PCI checks only.</td>
 </tr>
 <tr>
-<td><code>lspci</code></td>
-<td>Uses PCI checks only. Use this when card management is not deployed.</td>
+<td><code>lspci,cardmgmt</code></td>
+<td>Uses both PCI checks and the card management health API sidecar. Requires the card management health API sidecar to be enabled.</td>
+</tr>
+<tr>
+<td><code>lspci,log</code></td>
+<td>Uses PCI checks and watches failed pod logs for RAS hardware errors.</td>
+</tr>
+<tr>
+<td><code>lspci,cardmgmt,log</code></td>
+<td>Enables all three reporters.</td>
 </tr>
 </tbody>
 </table>
-<p>The RAS watcher is always on and does not need to be listed.</p>
-<p>To use <code>cardmgmt</code>, enable the health API sidecar in card management:</p>
+<p>When <code>log</code> is not listed, the failed pod watcher is not started and no Kubernetes API access is used.</p>
+<p>To use <code>cardmgmt</code>, enable the health API sidecar in card management and add <code>cardmgmt</code> to <code>enabledReporters</code>:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">spec</span><span class="p">:</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">cardManagement</span><span class="p">:</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -2016,7 +2025,7 @@ See <a href="../cluster-policy-customization-guide/">SpyreClusterPolicy Customiz
 <p>[!IMPORTANT]
 Health API 0.0.5 reports the raw status of each card, such as <code>online</code>, <code>offline</code>, or <code>starting</code>. This needs health checker 1.5.0 or later. Older versions, including 1.4.0, understand only <code>healthy</code> and report every card as <code>IN_ERROR</code>. Health checker 1.5.0 also works with health API 0.0.4, so upgrade the health checker first.</p>
 </blockquote>
-<p>To turn the <code>cardmgmt</code> reporter off:</p>
+<p>To use only <code>lspci</code> (or omit <code>enabledReporters</code> as it is the default):</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">spec</span><span class="p">:</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -2024,7 +2033,7 @@ Health API 0.0.5 reports the raw status of each card, such as <code>online</code
 </span></code></pre></div>
 <blockquote>
 <p>[!WARNING]
-If <code>cardmgmt</code> is listed in <code>enabledReporters</code> but the card management health API sidecar is not running, the <code>cardmgmt</code> reporter cannot reach it. The <code>lspci</code> reporter and the RAS watcher keep working, but you will not get card management health information. Either enable the sidecar or set <code>enabledReporters: "lspci"</code>.</p>
+If <code>cardmgmt</code> is listed in <code>enabledReporters</code> but the card management health API sidecar is not running, the <code>cardmgmt</code> reporter cannot reach it. The <code>lspci</code> reporter and the failed pod watcher keep working, but you will not get card management health information. Either enable the sidecar or set <code>enabledReporters: "lspci"</code>.</p>
 </blockquote>
 <h3 id="decide-what-card-management-status-na-means">Decide what card management status <code>na</code> means<a class="headerlink" href="#decide-what-card-management-status-na-means" title="Permanent link">&para;</a></h3>
 <p>Card management answers <code>na</code> for a card that it has no entry for: a card it has not discovered yet, a card its filter excludes, or every card when card management is older than the DRA support (it finds cards through the node's allocatable resources, which stay empty in DRA mode). <code>na</code> says that card management knows nothing about the card. It is not a fault.</p>
@@ -2051,9 +2060,9 @@ The setting is also available as the flag <code>--cardhealth-strict-na</code>. P
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CHECK_INTERVAL</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"1m"</span>
 </span></code></pre></div>
-<h3 id="restrict-the-ras-watcher-to-trusted-namespaces">Restrict the RAS watcher to trusted namespaces<a class="headerlink" href="#restrict-the-ras-watcher-to-trusted-namespaces" title="Permanent link">&para;</a></h3>
-<p>By default, the RAS watcher looks at Spyre workload pods in every namespace. In a multi-tenant cluster, a user in any namespace could print log lines that look like a RAS error and cause a healthy device on the node to be marked as in error.</p>
-<p>To prevent this, limit the RAS watcher to the namespaces where trusted Spyre workloads run, with <code>--ras-watcher-limit-namespaces</code>.</p>
+<h3 id="restrict-the-failed-pod-watcher-to-trusted-namespaces">Restrict the failed pod watcher to trusted namespaces<a class="headerlink" href="#restrict-the-failed-pod-watcher-to-trusted-namespaces" title="Permanent link">&para;</a></h3>
+<p>When the <code>log</code> reporter is enabled, the failed pod watcher looks at Spyre workload pods in every namespace by default. In a multi-tenant cluster, a user in any namespace could print log lines that look like a RAS error and cause a healthy device on the node to be marked as in error.</p>
+<p>To prevent this, limit the failed pod watcher to the namespaces where trusted Spyre workloads run, with <code>--failed-log-watcher-limit-namespaces</code>.</p>
 <blockquote>
 <p>[!IMPORTANT]
 Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole argument list of the health checker container, including the arguments the operator sets by default. When you set <code>args</code>, include every argument you need: <code>--timer</code>, <code>--socket</code>, and <code>--enabled-reporters</code>. Use the same values the DaemonSet uses today. Check them first with <code>oc get daemonset spyre-health-checker -n &lt;operator-namespace&gt; -o jsonpath='{.spec.template.spec.containers[0].args}'</code>.</p>
@@ -2061,15 +2070,16 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">spec</span><span class="p">:</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">healthChecker</span><span class="p">:</span>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">args</span><span class="p">:</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--timer</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(CHECK_INTERVAL)</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--socket</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(SPYRE_HEALTH_SOCK)</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--enabled-reporters</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lspci,cardmgmt</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--ras-watcher-limit-namespaces</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-a-spyre,team-b-spyre</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">enabledReporters</span><span class="p">:</span><span class="w"> </span><span class="s">"lspci,log"</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="nt">args</span><span class="p">:</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--timer</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(CHECK_INTERVAL)</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--socket</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(SPYRE_HEALTH_SOCK)</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--enabled-reporters</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lspci,log</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--failed-log-watcher-limit-namespaces</span>
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-a-spyre,team-b-spyre</span>
 </span></code></pre></div>
 <h3 id="schedule-on-specific-nodes-and-set-resources">Schedule on specific nodes and set resources<a class="headerlink" href="#schedule-on-specific-nodes-and-set-resources" title="Permanent link">&para;</a></h3>
 <p>The health checker accepts the standard deployment settings shared by other Spyre components:</p>
@@ -2238,10 +2248,10 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <p>If your Prometheus does not use the Prometheus Operator, scrape the <code>spyre-health-checker</code> Service on port <code>8081</code> (<code>/metrics</code>) directly.</p>
 <h3 id="recover-a-device-in-error">Recover a device in error<a class="headerlink" href="#recover-a-device-in-error" title="Permanent link">&para;</a></h3>
 <p>Most errors clear by themselves. Once the cause is fixed, the next check reports the device <code>ONLINE</code> again. This applies to errors found by <code>lspci</code>, by the card management health API, and by the driver check.</p>
-<p>The RAS watcher is the exception. It remembers a RAS error until the health checker pod restarts. This is on purpose: a hardware error should be looked at before the device is used again.</p>
+<p>The failed pod watcher is the exception. It remembers a RAS error until the health checker pod restarts. This is on purpose: a hardware error should be looked at before the device is used again.</p>
 <ol>
 <li>
-<p>Find the failed device and the reporter that flagged it, using the <code>source</code> label of <code>spyre_device_state</code> or the health checker logs. If the source is not <code>ras</code>, fix the cause and wait for the next check. The remaining steps are not needed.</p>
+<p>Find the failed device and the reporter that flagged it, using the <code>source</code> label of <code>spyre_device_state</code> or the health checker logs. If the source is not <code>log</code>, fix the cause and wait for the next check. The remaining steps are not needed.</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>oc<span class="w"> </span>logs<span class="w"> </span>-n<span class="w"> </span>&lt;operator-namespace&gt;<span class="w"> </span>&lt;health-checker-pod-name&gt;
 </span></code></pre></div>
 </li>
@@ -2249,7 +2259,7 @@ Setting <code>spec.healthChecker.args</code> <strong>replaces</strong> the whole
 <p>Investigate and fix the cause. For a RAS error, look at the logs of the failed workload pod. For a driver or card management problem, check the node and the <a href="../cardmgmt-guide/">card management</a> pod.</p>
 </li>
 <li>
-<p>Remove the failed workload pod that triggered the error, if it still exists. The RAS watcher reads its logs again after a restart and would mark the device in error again.</p>
+<p>Remove the failed workload pod that triggered the error, if it still exists. The failed pod watcher reads its logs again after a restart and would mark the device in error again.</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>oc<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;failed-pod&gt;<span class="w"> </span>-n<span class="w"> </span>&lt;workload-namespace&gt;
 </span></code></pre></div>
 </li>
@@ -2347,8 +2357,8 @@ The Spyre Operator creates the ConfigMap for you, and never changes the entries 
 <td>Enable <code>spec.cardManagement.healthApi</code>, or set <code>enabledReporters: "lspci"</code>.</td>
 </tr>
 <tr>
-<td>Log warns that the RAS watcher is disabled, with a <code>403 Forbidden</code></td>
-<td>The <code>spyre-health-checker</code> ClusterRole or ClusterRoleBinding is missing.</td>
+<td>Log warns that the failed pod watcher is disabled, with a <code>403 Forbidden</code></td>
+<td>The <code>log</code> reporter is enabled in <code>enabledReporters</code>, but the <code>spyre-health-checker</code> ClusterRole or ClusterRoleBinding is missing.</td>
 <td>Check <code>oc get clusterrole,clusterrolebinding spyre-health-checker</code>. The operator recreates these when it reconciles.</td>
 </tr>
 <tr>
@@ -2358,8 +2368,8 @@ The Spyre Operator creates the ConfigMap for you, and never changes the entries 
 </tr>
 <tr>
 <td>Device stays <code>IN_ERROR</code> after the problem is fixed</td>
-<td>The error was found by the RAS watcher, which keeps it until the health checker pod restarts. Errors from the other checks clear at the next check.</td>
-<td>Check the <code>source</code> label of the metric. If it is <code>ras</code>, follow <a href="#recover-a-device-in-error">Recover a device in error</a>. Otherwise wait for the next check and confirm that the cause is really fixed.</td>
+<td>The error was found by the failed pod watcher, which keeps it until the health checker pod restarts. Errors from the other checks clear at the next check.</td>
+<td>Check the <code>source</code> label of the metric. If it is <code>log</code>, follow <a href="#recover-a-device-in-error">Recover a device in error</a>. Otherwise wait for the next check and confirm that the cause is really fixed.</td>
 </tr>
 <tr>
 <td>Device is not offered and its state is <code>UNSPECIFIED</code></td>
@@ -2383,8 +2393,8 @@ The Spyre Operator creates the ConfigMap for you, and never changes the entries 
 </tr>
 <tr>
 <td>Devices of tenant workloads flagged as in error without a real fault</td>
-<td>The RAS watcher trusts logs from every namespace.</td>
-<td>Restrict it with <code>--ras-watcher-limit-namespaces</code>. See <a href="#restrict-the-ras-watcher-to-trusted-namespaces">above</a>.</td>
+<td>The failed pod watcher trusts logs from every namespace.</td>
+<td>Restrict it with <code>--failed-log-watcher-limit-namespaces</code>. See <a href="#restrict-the-failed-pod-watcher-to-trusted-namespaces">above</a>.</td>
 </tr>
 <tr>
 <td>No metrics in Prometheus</td>
