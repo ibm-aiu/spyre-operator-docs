@@ -10,7 +10,7 @@
   - [Choose reporters](#choose-reporters)
   - [Change the check interval](#change-the-check-interval)
   - [Decide what card management status `na` means](#decide-what-card-management-status-na-means)
-  - [Restrict the RAS watcher to trusted namespaces](#restrict-the-ras-watcher-to-trusted-namespaces)
+  - [Restrict the failed pod watcher to trusted namespaces](#restrict-the-failed-pod-watcher-to-trusted-namespaces)
   - [Schedule on specific nodes and set resources](#schedule-on-specific-nodes-and-set-resources)
 - [Use the health checker](#use-the-health-checker)
   - [Device states](#device-states)
@@ -32,13 +32,13 @@ Each check combines the results of several *reporters*:
 | Reporter | Enabled by | What it checks |
 | --- | --- | --- |
 | `lspci` | `enabledReporters` (default) | PCI state of each Spyre device, as seen by `lspci` on the node. |
-| `cardmgmt` | `enabledReporters` (default) | Health reported by the card management health API sidecar (`spec.cardManagement.healthApi`). |
-| RAS watcher | Always on | Hardware (RAS) errors found in the logs of failed or crash-looping Spyre workload pods on the node. |
+| `cardmgmt` | `enabledReporters` | Health reported by the card management health API sidecar (`spec.cardManagement.healthApi`). |
+| `log` (failed pod log watcher) | `enabledReporters` | Hardware (RAS) errors found in the logs of failed or crash-looping Spyre workload pods on the node. |
 
 After the reporters run, the health checker also verifies that each device is still bound to its kernel driver. A device that has lost its driver binding is reported as in error.
 
 > [!NOTE]
-> An error found by `lspci`, the card management health API, or the driver check clears by itself at the next check, once the cause is fixed. An error found by the RAS watcher does not: it stays until the health checker pod on that node restarts. See [Recover a device in error](#recover-a-device-in-error).
+> An error found by `lspci`, the card management health API, or the driver check clears by itself at the next check, once the cause is fixed. An error found by the failed pod watcher does not: it stays until the health checker pod on that node restarts. See [Recover a device in error](#recover-a-device-in-error).
 
 If one reporter cannot be reached (for example the card management health API sidecar is down), the health checker keeps working with the others. When it starts, it reports what the working reporters found. After a complete check, it keeps reporting the last complete result until the reporter returns, so that a fault that only the missing reporter knew is not forgotten. The log shows the error at every check.
 
@@ -48,7 +48,8 @@ To report a device as healthy or unhealthy yourself, for example while a card is
 
 - A cluster with Spyre cards and the Spyre Operator installed (see [Simple Setup Instruction](simple-instruction.md)).
 - A `SpyreClusterPolicy` that deploys the Spyre Device Plugin. The common init resources the operator creates, including the `spyre-cert` secret the health checker uses for mutual TLS, are issued through cert-manager, so cert-manager must be installed.
-- To use the `cardmgmt` reporter (the default), card management must be enabled with the health API sidecar. See [Enable the cardmgmt reporter](#choose-reporters).
+- To use the `cardmgmt` reporter, card management must be enabled with the health API sidecar. See [Choose reporters](#choose-reporters).
+- To use the `log` reporter, the health checker requires Kubernetes API access to read pods and pod logs on its node (granted by the RBAC resources the operator creates).
 - Optional: the Prometheus Operator, to scrape health checker metrics through the `ServiceMonitor` the operator creates.
 
 The health checker pods run only on nodes labeled `ibm.com/spyre.present=true` and tolerate the `ibm.com/spyre:NoSchedule` taint.
@@ -85,7 +86,7 @@ The operator creates the following resources in its namespace:
 | Resource | Name | Purpose |
 | --- | --- | --- |
 | `DaemonSet` | `spyre-health-checker` | One health checker pod per Spyre node. |
-| `ServiceAccount`, `ClusterRole`, `ClusterRoleBinding` | `spyre-health-checker` | Lets the RAS watcher read pods and pod logs on its node. |
+| `ServiceAccount`, `ClusterRole`, `ClusterRoleBinding` | `spyre-health-checker` | Lets the failed pod watcher read pods and pod logs on its node. |
 | `Service` | `spyre-health-checker` | Exposes the Prometheus metrics port (`8081`). |
 | `ServiceMonitor` | `spyre-health-checker` | Tells the Prometheus Operator to scrape the metrics every 30 seconds. |
 
@@ -121,16 +122,18 @@ All settings are in `spec.healthChecker` of the `SpyreClusterPolicy`. The operat
 
 ### Choose reporters
 
-`enabledReporters` is a comma-separated list. The default is `lspci,cardmgmt`.
+`enabledReporters` is a comma-separated list of active reporters (`lspci`, `cardmgmt`, `log`). The default is `lspci`.
 
 | Value | Behavior |
 | --- | --- |
-| `lspci,cardmgmt` | **Default.** Uses both reporters. Requires the card management health API sidecar. |
-| `lspci` | Uses PCI checks only. Use this when card management is not deployed. |
+| `lspci` | **Default.** Uses PCI checks only. |
+| `lspci,cardmgmt` | Uses both PCI checks and the card management health API sidecar. Requires the card management health API sidecar to be enabled. |
+| `lspci,log` | Uses PCI checks and watches failed pod logs for RAS hardware errors. |
+| `lspci,cardmgmt,log` | Enables all three reporters. |
 
-The RAS watcher is always on and does not need to be listed.
+When `log` is not listed, the failed pod watcher is not started and no Kubernetes API access is used.
 
-To use `cardmgmt`, enable the health API sidecar in card management:
+To use `cardmgmt`, enable the health API sidecar in card management and add `cardmgmt` to `enabledReporters`:
 
 ```yaml
 spec:
@@ -149,7 +152,7 @@ spec:
 > [!IMPORTANT]
 > Health API 0.0.5 reports the raw status of each card, such as `online`, `offline`, or `starting`. This needs health checker 1.5.0 or later. Older versions, including 1.4.0, understand only `healthy` and report every card as `IN_ERROR`. Health checker 1.5.0 also works with health API 0.0.4, so upgrade the health checker first.
 
-To turn the `cardmgmt` reporter off:
+To use only `lspci` (or omit `enabledReporters` as it is the default):
 
 ```yaml
 spec:
@@ -159,7 +162,7 @@ spec:
 ```
 
 > [!WARNING]
-> If `cardmgmt` is listed in `enabledReporters` but the card management health API sidecar is not running, the `cardmgmt` reporter cannot reach it. The `lspci` reporter and the RAS watcher keep working, but you will not get card management health information. Either enable the sidecar or set `enabledReporters: "lspci"`.
+> If `cardmgmt` is listed in `enabledReporters` but the card management health API sidecar is not running, the `cardmgmt` reporter cannot reach it. The `lspci` reporter and the failed pod watcher keep working, but you will not get card management health information. Either enable the sidecar or set `enabledReporters: "lspci"`.
 
 ### Decide what card management status `na` means
 
@@ -197,11 +200,11 @@ spec:
       value: "1m"
 ```
 
-### Restrict the RAS watcher to trusted namespaces
+### Restrict the failed pod watcher to trusted namespaces
 
-By default, the RAS watcher looks at Spyre workload pods in every namespace. In a multi-tenant cluster, a user in any namespace could print log lines that look like a RAS error and cause a healthy device on the node to be marked as in error.
+When the `log` reporter is enabled, the failed pod watcher looks at Spyre workload pods in every namespace by default. In a multi-tenant cluster, a user in any namespace could print log lines that look like a RAS error and cause a healthy device on the node to be marked as in error.
 
-To prevent this, limit the RAS watcher to the namespaces where trusted Spyre workloads run, with `--ras-watcher-limit-namespaces`.
+To prevent this, limit the failed pod watcher to the namespaces where trusted Spyre workloads run, with `--failed-log-watcher-limit-namespaces`.
 
 > [!IMPORTANT]
 > Setting `spec.healthChecker.args` **replaces** the whole argument list of the health checker container, including the arguments the operator sets by default. When you set `args`, include every argument you need: `--timer`, `--socket`, and `--enabled-reporters`. Use the same values the DaemonSet uses today. Check them first with `oc get daemonset spyre-health-checker -n <operator-namespace> -o jsonpath='{.spec.template.spec.containers[0].args}'`.
@@ -210,14 +213,15 @@ To prevent this, limit the RAS watcher to the namespaces where trusted Spyre wor
 spec:
   healthChecker:
     enabled: true
+    enabledReporters: "lspci,log"
     args:
     - --timer
     - $(CHECK_INTERVAL)
     - --socket
     - $(SPYRE_HEALTH_SOCK)
     - --enabled-reporters
-    - lspci,cardmgmt
-    - --ras-watcher-limit-namespaces
+    - lspci,log
+    - --failed-log-watcher-limit-namespaces
     - team-a-spyre,team-b-spyre
 ```
 
@@ -342,9 +346,9 @@ If your Prometheus does not use the Prometheus Operator, scrape the `spyre-healt
 
 Most errors clear by themselves. Once the cause is fixed, the next check reports the device `ONLINE` again. This applies to errors found by `lspci`, by the card management health API, and by the driver check.
 
-The RAS watcher is the exception. It remembers a RAS error until the health checker pod restarts. This is on purpose: a hardware error should be looked at before the device is used again.
+The failed pod watcher is the exception. It remembers a RAS error until the health checker pod restarts. This is on purpose: a hardware error should be looked at before the device is used again.
 
-1. Find the failed device and the reporter that flagged it, using the `source` label of `spyre_device_state` or the health checker logs. If the source is not `ras`, fix the cause and wait for the next check. The remaining steps are not needed.
+1. Find the failed device and the reporter that flagged it, using the `source` label of `spyre_device_state` or the health checker logs. If the source is not `log`, fix the cause and wait for the next check. The remaining steps are not needed.
 
     ```shell
     oc logs -n <operator-namespace> <health-checker-pod-name>
@@ -352,7 +356,7 @@ The RAS watcher is the exception. It remembers a RAS error until the health chec
 
 2. Investigate and fix the cause. For a RAS error, look at the logs of the failed workload pod. For a driver or card management problem, check the node and the [card management](cardmgmt-guide.md) pod.
 
-3. Remove the failed workload pod that triggered the error, if it still exists. The RAS watcher reads its logs again after a restart and would mark the device in error again.
+3. Remove the failed workload pod that triggered the error, if it still exists. The failed pod watcher reads its logs again after a restart and would mark the device in error again.
 
     ```shell
     oc delete pod <failed-pod> -n <workload-namespace>
@@ -444,14 +448,14 @@ A device that an override forced has `source="override"` in `spyre_device_state`
 | Log shows `failed to load TLS credentials` | Certificate files cannot be read. | Same as above. Make sure the secret holds `tls.crt`, `tls.key`, and `ca.crt`. |
 | Clients get `Unauthenticated` errors | The client certificate has an empty Organization (`O=`) field. | Re-issue the certificate with a non-empty Organization. Certificates issued by the operator already satisfy this. |
 | `cardmgmt` reporter errors in the log, such as `cardhealth: ...` or `Unavailable` | The card management health API sidecar is not running, or its certificate does not match. | Enable `spec.cardManagement.healthApi`, or set `enabledReporters: "lspci"`. |
-| Log warns that the RAS watcher is disabled, with a `403 Forbidden` | The `spyre-health-checker` ClusterRole or ClusterRoleBinding is missing. | Check `oc get clusterrole,clusterrolebinding spyre-health-checker`. The operator recreates these when it reconciles. |
+| Log warns that the failed pod watcher is disabled, with a `403 Forbidden` | The `log` reporter is enabled in `enabledReporters`, but the `spyre-health-checker` ClusterRole or ClusterRoleBinding is missing. | Check `oc get clusterrole,clusterrolebinding spyre-health-checker`. The operator recreates these when it reconciles. |
 | Healthy device suddenly shows `IN_ERROR` | A failed or crash-looping workload pod logged a RAS error, or the driver binding was lost. | Check the `source` label of the metric and the logs. See [Recover a device in error](#recover-a-device-in-error). |
-| Device stays `IN_ERROR` after the problem is fixed | The error was found by the RAS watcher, which keeps it until the health checker pod restarts. Errors from the other checks clear at the next check. | Check the `source` label of the metric. If it is `ras`, follow [Recover a device in error](#recover-a-device-in-error). Otherwise wait for the next check and confirm that the cause is really fixed. |
+| Device stays `IN_ERROR` after the problem is fixed | The error was found by the failed pod watcher, which keeps it until the health checker pod restarts. Errors from the other checks clear at the next check. | Check the `source` label of the metric. If it is `log`, follow [Recover a device in error](#recover-a-device-in-error). Otherwise wait for the next check and confirm that the cause is really fixed. |
 | Device is not offered and its state is `UNSPECIFIED` | Card management returned a status the health checker does not know, or it answered `na` for the card and strict mode is on. | Check the log for `has no state in card management`, and whether `CARDHEALTH_STRICT_NA` is set. See [Decide what card management status `na` means](#decide-what-card-management-status-na-means). |
 | An override has no effect | The operator or health checker is older than 1.5.0; the ConfigMap is missing (the operator creates it when the health checker is enabled, and removes it with the policy); the key is not the exact node name; or the line was refused (for example the address of a VF, or a short address). | Check `oc get configmap spyre-health-override -n <operator-namespace> -o yaml`, the `node health override` warnings in the health checker log, and `spyre_health_override{mode="ignored"}`. See [Override the health of a node or a card](#override-the-health-of-a-node-or-a-card). |
 | Device is not offered and its state is `OFFLINE`, `BOOTING`, or `SHUTTING_DOWN` | The card management health API reports that the card is not fully up. | Check the [card management](cardmgmt-guide.md) pod and its logs. The state returns to `ONLINE` by itself when card management reports the card online. |
 | All devices show `IN_ERROR` after upgrading the card management health API to 0.0.5 | The health checker is older than 1.5.0 and does not know the status `online`. | Upgrade the health checker to 1.5.0 or later, or use health API 0.0.4. |
-| Devices of tenant workloads flagged as in error without a real fault | The RAS watcher trusts logs from every namespace. | Restrict it with `--ras-watcher-limit-namespaces`. See [above](#restrict-the-ras-watcher-to-trusted-namespaces). |
+| Devices of tenant workloads flagged as in error without a real fault | The failed pod watcher trusts logs from every namespace. | Restrict it with `--failed-log-watcher-limit-namespaces`. See [above](#restrict-the-failed-pod-watcher-to-trusted-namespaces). |
 | No metrics in Prometheus | The Prometheus Operator is not installed or does not select the `ServiceMonitor`. | Check that `servicemonitor spyre-health-checker` exists and matches your Prometheus selector. |
 
 ## Reference
