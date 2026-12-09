@@ -32,7 +32,7 @@ Expect the following during an upgrade:
 
 ## Before you begin
 
-- Read the release notes of the target version (see [Release Notes](../release-notes/v1.4.0.md)) and check whether the `MachineConfig` manifests, dependent operators, or required OpenShift version changed.
+- Read the release notes of the target version (see [Release Notes](../release-notes/v1.5.0.md)) and check whether the `MachineConfig` manifests, dependent operators, or required OpenShift version changed.
 - Schedule a maintenance window. Make sure no user workload is using Spyre devices.
 - Make sure you have `cluster-admin` privileges.
 

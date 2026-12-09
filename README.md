@@ -10,6 +10,7 @@ Documentation portal for the [IBM AIU Spyre Operator](https://github.com/ibm-aiu
 
 ## 📋 Release Notes
 
+- [v1.5.0](docs/release-notes/v1.5.0.md)
 - [v1.4.0](docs/release-notes/v1.4.0.md)
 
 ## 📕 Cluster Admin Guide
