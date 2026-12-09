@@ -71,6 +71,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Release Notes:
+      - v1.5.0: release-notes/v1.5.0.md
       - v1.4.0: release-notes/v1.4.0.md
   - Concepts:
       - State Controller: concept/state-controller.md
