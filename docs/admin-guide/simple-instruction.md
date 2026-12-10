@@ -6,7 +6,7 @@ This document describes simple steps to setup IBM AIU Spyre Operator using Opera
 
 ## 1. Select Operator Version
 
-Please select appropriate version ("channel") in the "Spyre Operator Setup" section for your cluster.
+Please select appropriate version ("channel") in the "Spyre Operator Setup" section for your cluster. See the [Feature Matrix](feature-matrix.md) for the features available in each version.
 
 | OpenShift Version   | Operator Version (channel) |
 | ------------------- | -------------------------- |
