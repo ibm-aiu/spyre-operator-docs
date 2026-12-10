@@ -1,0 +1,2027 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for IBM AIU Spyre Operator on OpenShift and Kubernetes">
+      
+      
+      
+        <link rel="canonical" href="https://ibm-aiu.github.io/spyre-operator-docs/admin-guide/release-details/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Release Details - IBM AIU Spyre Operator</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#release-details" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="IBM AIU Spyre Operator" class="md-header__button md-logo" aria-label="IBM AIU Spyre Operator" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            IBM AIU Spyre Operator
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Release Details
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ibm-aiu/spyre-operator-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ibm-aiu/spyre-operator-docs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../release-notes/v1.4.0/" class="md-tabs__link">
+          
+  
+  
+  Release Notes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concept/state-controller/" class="md-tabs__link">
+          
+  
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../simple-instruction/" class="md-tabs__link">
+          
+  
+  
+  Admin Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user-guide/user-guide/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../maintainer-guide/release/" class="md-tabs__link">
+          
+  
+  
+  Maintainer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="IBM AIU Spyre Operator" class="md-nav__button md-logo" aria-label="IBM AIU Spyre Operator" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    IBM AIU Spyre Operator
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ibm-aiu/spyre-operator-docs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ibm-aiu/spyre-operator-docs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Release Notes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/v1.4.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concept/state-controller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State Controller
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Admin Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simple-instruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simple Setup Instruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrade-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-policy-customization-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SpyreClusterPolicy Customization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../daily-operation-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Daily Operation Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../network-security-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Security Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting for Admins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sub-components
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sub-components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../device-plugin-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Device Plugin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dra-driver-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRA Driver
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metrics-exporter-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics Exporter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cardmgmt-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Card Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../health-checker-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Health Checker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/user-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Maintainer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainer-guide/release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainer-guide/markdown-edit-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Markdown Edit Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainer-guide/go-runtime-and-vuln-fix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Go Runtime & Vulnerability Fix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v1.2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supported-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bug fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation-and-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation and CI
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.3
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v1.3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supported-versions_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#breaking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Breaking changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-features_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bug fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci-and-other" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI and other
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v1.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supported-versions_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-features_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bug-fixes_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bug fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#machineconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MachineConfig
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v15-pre-release-draft" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.5 (pre-release draft)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v1.5 (pre-release draft)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#supported-versions_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#breaking-changes_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Breaking changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-features_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New features
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#security-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci-and-engineering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI and engineering
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/ibm-aiu/spyre-operator-docs/edit/main/docs/admin-guide/release-details.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="release-details">Release Details<a class="headerlink" href="#release-details" title="Permanent link">&para;</a></h1>
+<p>Detailed descriptions of the changes in each Spyre Operator version.
+For a compact overview, see the <a href="../release-summary/">Release Summary</a> and the <a href="../feature-matrix/">Feature Matrix</a>.</p>
+<blockquote>
+<p>[!NOTE]
+- These summaries are derived from the GitHub release notes and are not an official changelog.
+  Items marked "inferred" are based on PR titles only and have not been verified against the code or the PR contents.
+- v1.2 is taken from the release notes of the pre-public repository (<code>v1.2.0-spyre</code>, compared with <code>spyre-v1.0.1</code>). PR numbers are omitted because they refer to that repository.
+  v1.3 and v1.4 are taken from the public <code>ibm-aiu/spyre-operator</code> release notes.
+- <strong>v1.5 is based on a pre-release draft</strong> (<code>release-notes/v1.5.0.md</code> in <code>ibm-aiu/spyre-operator-docs</code>) and may change before release.</p>
+</blockquote>
+<h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="#v12">v1.2</a></li>
+<li><a href="#v13">v1.3</a></li>
+<li><a href="#v14">v1.4</a></li>
+<li><a href="#v15-pre-release-draft">v1.5 (pre-release draft)</a></li>
+</ul>
+<hr />
+<h2 id="v12">v1.2<a class="headerlink" href="#v12" title="Permanent link">&para;</a></h2>
+<p>Released 2026-03-18 (<code>v1.2.0-spyre</code>).</p>
+<h3 id="supported-versions">Supported versions<a class="headerlink" href="#supported-versions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>OpenShift 4.20 is added to the supported versions.</li>
+<li>Go is updated to 1.24.6, then to 1.24.11 (CVE-2025-61727) and 1.24.13 for CVE fixes.</li>
+<li>The CSV is updated for GA.</li>
+<li>The product license text is updated for Z and Power.</li>
+</ul>
+<h3 id="new-features">New features<a class="headerlink" href="#new-features" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Health Checker: new <code>healthChecker</code> section in the SpyreClusterPolicy API, with <code>condition</code> and <code>unhealthyDevice</code> in <code>status</code>, and a probe endpoint.</li>
+<li><code>p2pDMA</code> field in SpyreClusterPolicy.</li>
+<li>Per-node card management (cardmgmt).</li>
+<li>Node labeler controller that sets <code>ibm.com/spyre.present</code> when a node is created.</li>
+<li>Non-root device plugin with an SELinux policy, and a non-root init container.</li>
+<li>MachineConfig wait logic and SELinux cleanup.</li>
+<li>MachineConfigPool that isolates Spyre nodes (s390x only).</li>
+<li>MachineConfig updated to enable VF.</li>
+<li>spyre-operator dashboard in the metrics exporter asset.</li>
+<li>Probes for the webhook validator and the device plugin.</li>
+<li>Init container enabled in pseudo mode.</li>
+<li>Architecture-aware <code>VERIFY_P2P</code> and privileged settings.</li>
+<li>Container signing for ppc64le.</li>
+</ul>
+<h3 id="bug-fixes">Bug fixes<a class="headerlink" href="#bug-fixes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The logger was not set up and did not work.</li>
+<li>Wrong enum validation for <code>skipUpdateComponents</code>.</li>
+<li>Appending a PVC volume to the cardmgmt Deployment failed.</li>
+<li>Webhook configuration handling when the operator is deleted.</li>
+<li>The <code>cardManagement</code> element is removed from the sample SpyreClusterPolicy, so private-registry images no longer appear in <code>relatedImages</code>.</li>
+<li>Typo in the NFS server spec requests.</li>
+</ul>
+<h3 id="documentation-and-ci">Documentation and CI<a class="headerlink" href="#documentation-and-ci" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Added: SELinux policy requirement before installation, simple instruction, Health Checker design, RELEASE.md, and Twistlock, Quay and SonarQube process documents.</li>
+<li>Removed: the admin-user guide (replaced by a MachineConfig README) and documents that are synced with <code>aiu-document</code>.</li>
+<li>CI: Twistlock CVE scanning (including s390x and ppc64le), SonarQube, coverage threshold checks, detect-secrets, Quay publishing and image signing jobs, and migration of the integration and e2e test clusters.</li>
+<li>Release assets: <code>image-signing-keys-power.zip</code>, <code>image-signing-keys-z.zip</code>, <code>quay-image-digests.zip</code> and <code>twistlock-scan-results.zip</code>.</li>
+</ul>
+<hr />
+<h2 id="v13">v1.3<a class="headerlink" href="#v13" title="Permanent link">&para;</a></h2>
+<p>Released 2026-06-22 (<code>ibm-aiu/spyre-operator</code> <code>v1.3.0</code>).
+This is the first release of the public repository. The internal <code>v1.3.0-spyre</code> release (2026-06-19) contained only CI changes.</p>
+<h3 id="supported-versions_1">Supported versions<a class="headerlink" href="#supported-versions_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Supported OpenShift versions change from "4.18 to 4.22" (#98). The release note does not say whether this is a range or a switch; the Feature Matrix treats it as the range 4.18 - 4.22.</li>
+<li>Go is upgraded to 1.25 with a fix for CVE-2026-33814 (#53). <code>GOTOOLCHAIN</code> and <code>GOPROXY</code> are updated (#82), and a vulnerability assessment for Go 1.25.9 is added (#85).</li>
+</ul>
+<h3 id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kube proxy is removed</td>
+<td>#46</td>
+</tr>
+<tr>
+<td>Experimental Mode is removed from the default SpyreClusterPolicy</td>
+<td>#59</td>
+</tr>
+<tr>
+<td>New <code>draDriver</code> flag (see below)</td>
+<td>#73</td>
+</tr>
+<tr>
+<td>Go 1.25 upgrade</td>
+<td>#53</td>
+</tr>
+</tbody>
+</table>
+<p>The removal of kube proxy and Experimental Mode can affect existing configurations. Review them before upgrading.</p>
+<h3 id="new-features_1">New features<a class="headerlink" href="#new-features_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>DRA driver (<code>dra-driver-spyre</code>).</strong></li>
+<li>Set <code>spec.devicePlugin.draDriver: true</code> in the SpyreClusterPolicy to use the DRA driver instead of the device plugin (boolean, default <code>false</code>; #73).</li>
+<li>The two are mutually exclusive: with <code>true</code> the device plugin is disabled, with <code>false</code> the DRA driver is disabled. The init container and topology configuration are shared with the device plugin.</li>
+<li><code>draDriver</code> is also accepted as a component name in <code>skipUpdateComponents</code>.</li>
+<li>Deployment and test fixes (#77), an e2e test (#83), and inclusion in the release artifacts (#99).</li>
+<li>The release note does not state whether the feature is a tech preview or GA, nor the required Kubernetes version or feature gates. These are not verified.</li>
+<li><strong>Metrics.</strong> The metrics path is mounted only when metrics are enabled (#24), and <code>SPYRE_METRIC_EXPORT</code> is added to the device plugin (#25).</li>
+<li><strong>TLS.</strong> TLS certificates are added for the device plugin and the health checker (#40).</li>
+</ul>
+<h3 id="bug-fixes_1">Bug fixes<a class="headerlink" href="#bug-fixes_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>e2e failures when the Health Checker is enabled (#52).</li>
+<li>e2e error related to the scheduler repository (#76).</li>
+<li>dra-driver e2e failure after the metrics exporter test (#93).</li>
+</ul>
+<h3 id="ci-and-other">CI and other<a class="headerlink" href="#ci-and-other" title="Permanent link">&para;</a></h3>
+<ul>
+<li>SonarQube is enabled (#51, #63, #69).</li>
+<li>Dev image build, multi-repository support, multi-arch catalog and bundle builds (#94), and an operator install script with an uninstall target (#78).</li>
+<li>CVE fixes (#75), <code>SECURITY.md</code> (#95), and dependency updates (for example grpc 1.79.3 and otel/sdk 1.43.0).</li>
+</ul>
+<hr />
+<h2 id="v14">v1.4<a class="headerlink" href="#v14" title="Permanent link">&para;</a></h2>
+<p>Released 2026-10-02 (<code>ibm-aiu/spyre-operator</code> <code>v1.4.0</code>, compared with <code>v1.3.0</code>).</p>
+<h3 id="supported-versions_2">Supported versions<a class="headerlink" href="#supported-versions_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The release note does not mention a change in the supported OpenShift versions. The Feature Matrix keeps 4.18 - 4.22.</li>
+<li>Go is upgraded to 1.26.4 (#110), then to 1.26.7 (#136).</li>
+<li>CVE fixes: external CVE PVR0822046 (#118) and a version upgrade for a CVE fix (#134).</li>
+</ul>
+<h3 id="new-features_2">New features<a class="headerlink" href="#new-features_2" title="Permanent link">&para;</a></h3>
+<p>The release note lists only #132 under "Features". The other items below are <code>feat:</code> PRs found under "Other Changes".</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime init container configuration</td>
+<td>#132</td>
+</tr>
+<tr>
+<td>Runtime init container for the metrics exporter, all exported metrics on the dashboard, and a metadata mount for topology metrics</td>
+<td>#151, #160, #162</td>
+</tr>
+<tr>
+<td>Health-check sidecar for cardmgmt</td>
+<td>#153</td>
+</tr>
+<tr>
+<td>DeviceClasses for VF devices (DRA, inferred)</td>
+<td>#169</td>
+</tr>
+<tr>
+<td>The validator is deployed with DRA environment variables (DRA, inferred)</td>
+<td>#165</td>
+</tr>
+<tr>
+<td>Service and ServiceMonitor for health checker metrics</td>
+<td>#120</td>
+</tr>
+<tr>
+<td>The health checker can read Pod logs (with an e2e test)</td>
+<td>#124</td>
+</tr>
+</tbody>
+</table>
+<p>DRA itself is available since v1.3. In v1.4 the surrounding support is extended: VF DeviceClasses (#169), validator environment variables (#165) and an updated MachineConfig required for DRA (#133).</p>
+<h3 id="bug-fixes_2">Bug fixes<a class="headerlink" href="#bug-fixes_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>dnsNames</code> is added to the certificate for SAN (#123), and the missing organization is added to the client certificate (#125).</li>
+<li>The certificate Secret is removed on cleanup (#145).</li>
+<li>The defaults of the metrics path and the runner image are removed (#147). This can change behavior in existing configurations.</li>
+<li>The DaemonSet readiness check now uses the observed generation and the updated status (#149).</li>
+<li>Pull-secret name (#155), default channel and maintainer handle (#135).</li>
+<li>The operator skips gracefully when <code>libaiumonitor</code> is missing (#164).</li>
+</ul>
+<h3 id="machineconfig">MachineConfig<a class="headerlink" href="#machineconfig" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Missing MachineConfigs for ppc64le are added (#97).</li>
+<li>The non-root MachineConfig changes are carried over to ppc64le (#127).</li>
+<li>The s390x MachineConfigs are moved from the internal repository to the public repository (#109).</li>
+<li>The MachineConfig required for DRA is updated (#133).</li>
+</ul>
+<h3 id="other">Other<a class="headerlink" href="#other" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Added the v1.4.0 API document (#154) and <code>notices.txt</code> (#181), and removed the init container from <code>alm-examples</code> (#186).</li>
+<li>CI: stronger integration tests, a crc e2e test (scheduled and label-triggered), and a small-toy test.</li>
+<li>There is no "Breaking Changes" section, but #147 and #186 are worth checking against existing environments.</li>
+</ul>
+<hr />
+<h2 id="v15-pre-release-draft">v1.5 (pre-release draft)<a class="headerlink" href="#v15-pre-release-draft" title="Permanent link">&para;</a></h2>
+<p>Based on the draft release notes (<code>docs/release-notes/v1.5.0.md</code>, commit <code>730498e</code>). Not released yet; details may change.</p>
+<h3 id="supported-versions_3">Supported versions<a class="headerlink" href="#supported-versions_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>OpenShift <code>v4.18</code> to <code>v5.0</code></strong> is declared in the bundle (previously <code>v4.18</code> - <code>v4.22</code>).</li>
+<li>OpenShift 5.0 related changes:</li>
+<li>The kernel command line in the amd64 <code>MachineConfig</code> changes from <code>intel_iommu=on</code> to <code>intel_iommu=on,sm_off</code>.</li>
+<li>The Secondary Scheduler Operator 1.6 <code>spec.topology</code> field is no longer dropped. The operator patches only the fields it manages.</li>
+<li>Scheduler and operator libraries are updated for Kubernetes 1.35.</li>
+<li>Go is upgraded from 1.26.7 to 1.26.10.</li>
+</ul>
+<h3 id="breaking-changes_1">Breaking changes<a class="headerlink" href="#breaking-changes_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec.devicePlugin.draDriver</code> is removed</td>
+<td>Replaced by <code>spec.devicePlugin.mode</code> (<code>classic</code>, the default, or <code>dra</code>). A policy with <code>draDriver: true</code> no longer deploys the DRA driver.</td>
+</tr>
+<tr>
+<td><code>draDriver</code> is removed from the component names</td>
+<td>The DRA driver is now part of <code>devicePlugin</code>.</td>
+</tr>
+<tr>
+<td>Default of <code>spec.healthChecker.enabledReporters</code></td>
+<td>Changes from <code>lspci,cardmgmt</code> to <code>lspci</code>. Set it explicitly to keep the <code>cardmgmt</code> reporter.</td>
+</tr>
+<tr>
+<td><code>RASWatcher</code> is renamed to the <code>log</code> reporter</td>
+<td>Can be enabled through <code>enabledReporters</code>.</td>
+</tr>
+<tr>
+<td>The card management <code>Service</code> is removed</td>
+<td>Card management runs per node, so the cluster-wide <code>Service</code> no longer applies.</td>
+</tr>
+<tr>
+<td>DeviceClass redefinition</td>
+<td>Custom <code>ResourceClaim</code> and <code>ResourceClaimTemplate</code> objects that used the v1.4.0 DeviceClasses must be reviewed.</td>
+</tr>
+</tbody>
+</table>
+<p>In-place upgrade is not supported. Back up the SpyreClusterPolicy, stop Spyre workloads, uninstall the current version, and install v1.5.0 (see the <a href="../upgrade-guide/">Upgrade Guide</a>).</p>
+<h3 id="new-features_3">New features<a class="headerlink" href="#new-features_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Card management with the DRA driver</strong> (<code>mode: dra</code>).</li>
+<li>Card management obtains its devices through a <code>ResourceClaimTemplate</code> and requests one claim per node instead of two.</li>
+<li>The default resources are raised: requests <code>cpu: 64m</code> / <code>memory: 256Mi</code> (previously <code>30m</code> / <code>64Mi</code>) and limit <code>memory: 2Gi</code> (previously <code>512Mi</code>).</li>
+<li>The scheduler picks only a card whose first VF exists, so card management no longer reserves a VF that was never generated.</li>
+<li><strong>DeviceClass redefinition</strong> with a new <code>managed</code> attribute.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>DeviceClass</th>
+<th>Selects</th>
+<th>Intended for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spyre-pf</code></td>
+<td><code>ONLINE</code> PFs not managed by card management</td>
+<td>General users</td>
+</tr>
+<tr>
+<td><code>spyre-vf</code></td>
+<td><code>ONLINE</code> VFs not managed by card management</td>
+<td>General users</td>
+</tr>
+<tr>
+<td><code>spyre-managed-pf</code></td>
+<td>PFs managed by card management</td>
+<td>Card management only</td>
+</tr>
+<tr>
+<td><code>spyre-managed-vf</code></td>
+<td>Privileged VFs managed by card management</td>
+<td>Card management only</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>ValidatingAdmissionPolicy</code> (<code>block-restricted-device-classes</code>) denies <code>ResourceClaim</code> and <code>ResourceClaimTemplate</code> objects that request a managed class outside the operator namespace.
+- <strong>DRA driver improvements.</strong>
+  - <code>ResourceSlice</code> devices carry <code>tier0Group</code>, <code>tier1Group</code> and <code>tier2Group</code> attributes, the DRA equivalent of <code>ibm.com/spyre_pf_tier0/1/2</code>.
+  - A single claim can request different device types.
+  - Device health is exposed to <code>DeviceClass</code> selectors.
+  - VF pseudo devices are always generated when a topology file is used.
+  - Failed-pod log (RAS) detection by the health checker works with the DRA driver.
+- <strong>Safe switching between the device plugin and the DRA driver.</strong>
+  - The switch waits until the Pods of the previous mode are gone, and card management is suspended in the meantime.
+  - Switching to <code>classic</code> is blocked while any <code>ResourceClaim</code> has a device allocated by <code>spyre.ibm.com</code>. If the claims cannot be listed, the switch fails closed.
+  - A switching cluster is reported as <code>not ready</code>, not <code>degraded</code>.
+  - Cleanup waits up to 2 minutes for component Pods to be deleted.
+- <strong><code>degraded</code> cluster state</strong> in <code>status.state</code>.
+  - It means all components serve on healthy nodes, but some nodes cannot run a per-node component (for example, a card management Pod that stays unschedulable because no Spyre device is available).
+  - The node gets the taint <code>ibm.com/&lt;component&gt;-degraded</code> and the node condition <code>ibm.com/&lt;Component&gt;Degraded</code>, which are removed when the node recovers.
+  - <code>spyre-scheduler</code> keeps scheduling in this state and avoids the affected nodes.
+- <strong>Health Checker enhancements.</strong>
+  - Optional ConfigMap <code>spyre-health-override</code> forces the health of a node or of single cards (by PCI address). It is unconditional and has no expiry, so restrict who can edit it.
+  - A slot with card management status <code>na</code> is left to the other reporters. Set <code>CARDHEALTH_STRICT_NA=true</code> to restore the previous behavior.
+  - A failing reporter no longer stops the others from publishing.
+  - Only <code>lspci</code> standard output is parsed.
+  - Card management health API 0.0.5 is supported.
+- <strong>Scheduling and reservation reliability.</strong>
+  - <code>SpyreNodeState</code> reservations are bound to the owning Pod, including its UID, so a same-named successor Pod is not mistaken for its predecessor.
+  - <code>spyre-scheduler</code> reserves devices in a single read-modify-write cycle, which removes <code>retry number exceeded</code> failures, and requeues waiting Pods when devices are released.
+  - <code>spyre-device-plugin</code> retires the reservation of the exact Pod on allocation.
+  - <code>spyre-metrics-exporter</code> re-reads the metrics file on every scrape.
+- The log level of the SpyreClusterPolicy is propagated to the scheduler.</p>
+<h3 id="api-changes">API changes<a class="headerlink" href="#api-changes" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>SpyreClusterPolicy</code>: <code>spec.devicePlugin.mode</code> (new), <code>spec.healthChecker.enabledReporters</code> accepts <code>log</code>, and <code>status.state: degraded</code>.</li>
+<li><code>SpyreNodeState</code>: <code>status.reservation[&lt;pool&gt;].entries</code> (Pod <code>namespace</code>, <code>name</code>, <code>uid</code>, <code>devices</code>, <code>reservedAt</code>) and <code>status.allocation[].pod.uid</code>.</li>
+<li><code>podsUnderScheduling</code> and <code>deviceSets</code> are deprecated. They are still written from <code>entries</code> so that components of different versions can share a <code>SpyreNodeState</code> during a rolling upgrade, and they will be removed in a future release.</li>
+</ul>
+<h3 id="security-fixes">Security fixes<a class="headerlink" href="#security-fixes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The DRA driver runs as non-root (<code>runAsNonRoot: true</code>, <code>runAsUser: 1001</code>, <code>privileged: false</code>) under the <code>spyre-operator-nonroot</code> SCC. The host <code>/var/log</code> mount is removed.</li>
+<li>The DRA driver uses a TLS certificate and the health-checker socket.</li>
+<li>Cross-site scripting (CWE-79) is fixed in six components.</li>
+<li>A critical CVE is fixed across all components, together with an upgrade of <code>golang.org/x/net</code>.</li>
+<li>The health override is read from a mounted ConfigMap instead of a node label, so the health checker needs no additional Kubernetes API permission.</li>
+</ul>
+<h3 id="ci-and-engineering">CI and engineering<a class="headerlink" href="#ci-and-engineering" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The webhook validator validates <code>devicePlugin.mode</code> and the init container configuration.</li>
+<li>The <code>butane</code> sources of the <code>MachineConfig</code> are removed; the manifests are the only source.</li>
+<li><code>release-artifacts</code> is removed.</li>
+<li>New e2e coverage: DRA with the metrics exporter, mode switching and cleanup, and the degraded state.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
