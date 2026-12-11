@@ -7,9 +7,20 @@
 
 ### Supported versions
 
-| | v1.2 | v1.3 | v1.4 | v1.5 |
-| --- | --- | --- | --- | --- |
-| OpenShift | 4.16 - 4.20 | 4.18 - 4.22 | 4.18 - 4.22 | 4.18 - 5.0 |
+| Operator Version | v1.2 | v1.3 | v1.4 | v1.5 |
+| ---------------- | ---- | ---- | ---- | ---- |
+| OCP 4.16-4.17    | ☑️    |      |      |      |
+| OCP 4.18         | ☑️    | ⚠️    | ⚠️    | ⚠️    |
+| OCP 4.19         | ✅    | ⚠️    | ⚠️    | ⚠️    |
+| OCP 4.20         | ✅    | ⚠️    | ⚠️    | ⚠️    |
+| OCP 4.21         |      | ✅    | ✅    | ☑️    |
+| OCP 4.22         |      | ✅    | ✅    | ✅    |
+| OCP 5.0          |      |      |      | ✅    |
+
+✅  - Officially Supported (per Kubernetes Version Skew Policy)
+☑️ - Best Effort (unsupported; core features may work as-is without fixes)
+⚠️  - Limited Compatibility (spyre-scheduler fails on breaking DRA API changes without a workaround)
+*empty* - Not on Catalog (not published in this catalog for this OpenShift version)
 
 ### Device management
 
@@ -29,6 +40,9 @@
 | --- | :---: | :---: | :---: | :---: |
 | Health Checker (`.healthChecker` in SpyreClusterPolicy CRD) | ✅ | ✅ | ✅ | ✅ |
 | Metrics Exporter dashboard for Spyre Operator | ✅ | ✅ | ✅ | ✅ |
+| Metrics exporter for PF | ✅ | ✅ | ✅ | ✅ |
+| Metrics exporter for VF<br />(v1.4 has a critical bug, fixed in v1.5) |  |  | ⚠️ | ✅ |
+| Device health dashboard | | | ✅ | ✅ |
 | Health Checker: Service and ServiceMonitor, Pod log collection | | | ✅ | ✅ |
 | Health-check sidecar for cardmgmt | | | ✅ | ✅ |
 | Cluster state `degraded` (keep running when some nodes/cards are unhealthy) | | | | ✅ |
@@ -38,6 +52,4 @@
 | Item | v1.2 | v1.3 | v1.4 | v1.5 |
 | --- | --- | --- | --- | --- |
 | Enable DRA Driver | - | `.devicePlugin.draDriver: true` | `.devicePlugin.draDriver: true` | `.devicePlugin.mode: dra` |
-| `.experimentalMode` in example SpyreClusterPolicy | present | removed | removed | removed |
-
-> `.devicePlugin.draDriver` is removed in v1.5. A SpyreClusterPolicy written for v1.4 or earlier must be rewritten to use `.devicePlugin.mode: dra`.
+| Runtime and InitContainer config for Device Plugin | - | - | required | required |
