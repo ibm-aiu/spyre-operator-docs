@@ -1387,7 +1387,7 @@
 <table>
 <thead>
 <tr>
-<th></th>
+<th>Operator Version</th>
 <th>v1.2</th>
 <th>v1.3</th>
 <th>v1.4</th>
@@ -1396,14 +1396,60 @@
 </thead>
 <tbody>
 <tr>
-<td>OpenShift</td>
-<td>4.16 - 4.20</td>
-<td>4.18 - 4.22</td>
-<td>4.18 - 4.22</td>
-<td>4.18 - 5.0</td>
+<td>OCP 4.16-4.17</td>
+<td>☑️</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>OCP 4.18</td>
+<td>☑️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>OCP 4.19</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>OCP 4.20</td>
+<td>✅</td>
+<td>⚠️</td>
+<td>⚠️</td>
+<td>⚠️</td>
+</tr>
+<tr>
+<td>OCP 4.21</td>
+<td></td>
+<td>✅</td>
+<td>✅</td>
+<td>☑️</td>
+</tr>
+<tr>
+<td>OCP 4.22</td>
+<td></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>OCP 5.0</td>
+<td></td>
+<td></td>
+<td></td>
+<td>✅</td>
 </tr>
 </tbody>
 </table>
+<p>✅  - Officially Supported (per Kubernetes Version Skew Policy)
+☑️ - Best Effort (unsupported; core features may work as-is without fixes)
+⚠️  - Limited Compatibility (spyre-scheduler fails on breaking DRA API changes without a workaround)
+<em>empty</em> - Not on Catalog (not published in this catalog for this OpenShift version)</p>
 <h3 id="device-management">Device management<a class="headerlink" href="#device-management" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -1494,6 +1540,27 @@
 <td style="text-align: center;">✅</td>
 </tr>
 <tr>
+<td>Metrics exporter for PF</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Metrics exporter for VF<br />(v1.4 has a critical bug, fixed in v1.5)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">⚠️</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Device health dashboard</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
 <td>Health Checker: Service and ServiceMonitor, Pod log collection</td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -1536,17 +1603,14 @@
 <td><code>.devicePlugin.mode: dra</code></td>
 </tr>
 <tr>
-<td><code>.experimentalMode</code> in example SpyreClusterPolicy</td>
-<td>present</td>
-<td>removed</td>
-<td>removed</td>
-<td>removed</td>
+<td>Runtime and InitContainer config for Device Plugin</td>
+<td>-</td>
+<td>-</td>
+<td>required</td>
+<td>required</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p><code>.devicePlugin.draDriver</code> is removed in v1.5. A SpyreClusterPolicy written for v1.4 or earlier must be rewritten to use <code>.devicePlugin.mode: dra</code>.</p>
-</blockquote>
 
 
 
