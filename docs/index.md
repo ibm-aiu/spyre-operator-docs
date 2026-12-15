@@ -14,7 +14,7 @@ Welcome to the documentation for the **IBM AIU Spyre Operator**. The Spyre Opera
 
     Read about latest updates, changes, and release highlights.
 
-    [:octicons-arrow-right-24: Release Notes](release-notes/v1.4.0.md)
+    [:octicons-arrow-right-24: Release Notes](release-notes/v1.5.0.md)
 
 -   :material-lightbulb-outline:{ .lg .middle } __Concepts__
 
@@ -55,6 +55,7 @@ Welcome to the documentation for the **IBM AIU Spyre Operator**. The Spyre Opera
 ## 📋 Quick Links
 
 ### Release Notes
+- [v1.5.0](release-notes/v1.5.0.md)
 - [v1.4.0](release-notes/v1.4.0.md)
 
 ### Concepts
