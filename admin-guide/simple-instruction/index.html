@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -747,10 +747,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-bioslinux-setup" class="md-nav__link">
+  <a href="#1-select-operator-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. BIOS/Linux Setup
+        1. Select Operator Version
       
     </span>
   </a>
@@ -758,10 +758,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-dependent-operators-setup" class="md-nav__link">
+  <a href="#2-bioslinux-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Dependent Operators Setup
+        2. BIOS/Linux Setup
       
     </span>
   </a>
@@ -769,10 +769,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-spyre-operator-setup" class="md-nav__link">
+  <a href="#3-dependent-operators-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Spyre Operator Setup
+        3. Dependent Operators Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-spyre-operator-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Spyre Operator Setup
       
     </span>
   </a>
@@ -1429,10 +1440,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-bioslinux-setup" class="md-nav__link">
+  <a href="#1-select-operator-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. BIOS/Linux Setup
+        1. Select Operator Version
       
     </span>
   </a>
@@ -1440,10 +1451,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-dependent-operators-setup" class="md-nav__link">
+  <a href="#2-bioslinux-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Dependent Operators Setup
+        2. BIOS/Linux Setup
       
     </span>
   </a>
@@ -1451,10 +1462,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-spyre-operator-setup" class="md-nav__link">
+  <a href="#3-dependent-operators-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Spyre Operator Setup
+        3. Dependent Operators Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-spyre-operator-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Spyre Operator Setup
       
     </span>
   </a>
@@ -1487,8 +1509,28 @@
 
 
 <h1 id="operator-simple-setup-instruction">Operator Simple Setup Instruction<a class="headerlink" href="#operator-simple-setup-instruction" title="Permanent link">&para;</a></h1>
-<p>This document describes simple steps to setup IBM AIU Spyre Operator using Red Hat Certified Operator Catalog in OpenShift 4.21.</p>
-<h2 id="1-bioslinux-setup">1. BIOS/Linux Setup<a class="headerlink" href="#1-bioslinux-setup" title="Permanent link">&para;</a></h2>
+<p>This document describes simple steps to setup IBM AIU Spyre Operator using Operator Hub (Red Hat Certified Operator Catalog).</p>
+<h2 id="1-select-operator-version">1. Select Operator Version<a class="headerlink" href="#1-select-operator-version" title="Permanent link">&para;</a></h2>
+<p>Please select appropriate version ("channel") in the "Spyre Operator Setup" section for your cluster. See the <a href="../feature-matrix/">Feature Matrix</a> for the features available in each version.</p>
+<table>
+<thead>
+<tr>
+<th>OpenShift Version</th>
+<th>Operator Version (channel)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenShift 4.18-4.20</td>
+<td>v1.2.0 (stable-v1.2)</td>
+</tr>
+<tr>
+<td>OpenShift 4.21-5.0</td>
+<td>v1.5.0 (stable-v1.5)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-bioslinux-setup">2. BIOS/Linux Setup<a class="headerlink" href="#2-bioslinux-setup" title="Permanent link">&para;</a></h2>
 <blockquote>
 <p>[!IMPORTANT]
 The SELinux policy MachineConfig must be applied before installing the Spyre Operator. It configures SELinux policies and directory permissions needed for the device plugin to run as a non-root user.</p>
@@ -1498,8 +1540,7 @@ The SELinux policy MachineConfig must be applied before installing the Spyre Ope
 <p>enable SR-IOV and IOMMU in BIOS (UEFI) setting</p>
 </li>
 <li>
-<p>apply <code>MachineConfig</code> (see <a href="https://github.com/ibm-aiu/spyre-operator/tree/main/config/machineconfig">Machine Configuration Files</a> and <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/machine_configuration/machine-config-index">Red Hat Machine Configuration Overview</a> for details)
-)</p>
+<p>apply <code>MachineConfig</code> (see <a href="https://github.com/ibm-aiu/spyre-operator/tree/main/config/machineconfig">Machine Configuration Files</a> and <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/machine_configuration/machine-config-index">Red Hat Machine Configuration Overview</a> for details)</p>
 </li>
 <li>
 <p>For amd64:</p>
@@ -1536,7 +1577,7 @@ This operation is a first step to make VF devices allocatable in the OpenShift.
 To run VF workloads with VF devices, we need to also configure the runtime &amp; driver parameter and
 initialize the Spyre card for being VF mode through other components like card mgmt.</p>
 </blockquote>
-<h2 id="2-dependent-operators-setup">2. Dependent Operators Setup<a class="headerlink" href="#2-dependent-operators-setup" title="Permanent link">&para;</a></h2>
+<h2 id="3-dependent-operators-setup">3. Dependent Operators Setup<a class="headerlink" href="#3-dependent-operators-setup" title="Permanent link">&para;</a></h2>
 <p>Setup required Operators - they can be installed through the left-hand side menu of OpenShift web console.</p>
 <ul>
 <li>OpenShift 4.20 or later: <code>Ecosystem &gt; Software Catalog</code></li>
@@ -1549,12 +1590,13 @@ initialize the Spyre card for being VF mode through other components like card m
 <li>create <code>NodeFeatureDiscovery</code> resource at <code>Ecosystem &gt; Installed Operators &gt; Node Feature Discovery Operator</code></li>
 <li>install openshift-secondary-scheduler-operator</li>
 </ol>
-<h2 id="3-spyre-operator-setup">3. Spyre Operator Setup<a class="headerlink" href="#3-spyre-operator-setup" title="Permanent link">&para;</a></h2>
+<h2 id="4-spyre-operator-setup">4. Spyre Operator Setup<a class="headerlink" href="#4-spyre-operator-setup" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Move to  <code>Ecosystem &gt; Software Catalog</code> or <code>Operators &gt; OperatorHub</code>,</li>
 <li>Click <code>Project: xxx</code> or  <code>Installed Namespace</code> pull-down menu and select <code>Create Project</code> in the pull-down menu</li>
 <li>Type <code>spyre-operator</code> in <code>Name</code> box and push <code>Create</code> button</li>
 <li>Search Spyre Operator at and click <code>IBM Spyre Operator</code> and click it</li>
+<li>Select appropriate channel (see section "Select Operator Version")</li>
 <li>Push <code>Install</code> button to move <code>Install Operator</code> dialog, and then push <code>Install</code> button again in the bottom of the dialog</li>
 <li>Wait for <code>Operator installed successfully</code> or  <code>ready for use</code> dialog and click <code>View Operator</code> button</li>
 <li>Click <code>Spyre Cluster Policy</code> tab, and then click <code>Create SpyreClusterPolicy</code> button at the right-most position of the tab contents with default values</li>
